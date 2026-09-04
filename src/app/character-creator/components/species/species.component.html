@@ -10,9 +10,17 @@
         <h2>{{ species.label }}</h2>
         <div class="inline-flex">
           <figure class="c-species-figure">
-            <img [src]="'assets/species/' + species.image + '.png'" [alt]="species.image" class="c-species-image" />
+            <img [src]="'assets/species/' + species.image + '.png'"
+                 [alt]="isPlaceholderImage(species)
+                          ? 'Platzhalter-Silhouette für ' + species.label
+                          : 'Illustration der Spezies ' + species.label"
+                 class="c-species-image" />
             <figcaption class="c-species-caption">
-              Artwork © 2016 Ulisses Spiele. Illustration von Elif Siebenpfeiffer. Quelle: Aventurischer Almanach.
+              @if (isPlaceholderImage(species)) {
+                Platzhalter · KI-generiert
+              } @else {
+                Artwork © 2016 Ulisses Spiele. Illustration von Elif Siebenpfeiffer. Quelle: Aventurischer Almanach.
+              }
             </figcaption>
           </figure>
           <p-divider layout="vertical" />

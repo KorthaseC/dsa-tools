@@ -11,7 +11,7 @@ import { SelectModule } from 'primeng/select';
 import { TabsModule } from 'primeng/tabs';
 import { TooltipModule } from 'primeng/tooltip';
 import { ADVANTAGE, DISADVANTAGE } from '../../constants/advantage.const';
-import { ALL_SPECIES } from '../../constants/species.const';
+import { ALL_SPECIES, PLACEHOLDER_SPECIES_IMAGE } from '../../constants/species.const';
 import { Advantage } from '../../models/advantage.model';
 import { Attribute, MaxAttributeChange } from '../../models/base-creation.model';
 import { GroupedAdvantages, Species, SpeciesAdvantageRef, SpeciesType } from '../../models/species.model';
@@ -167,6 +167,11 @@ export class SpeciesComponent {
 
   isSelected(type: SpeciesType): boolean {
     return this.selectedSpecies()?.type === type;
+  }
+
+  /** True when the species falls back to the generated placeholder silhouette. */
+  isPlaceholderImage(species: Species): boolean {
+    return species.image === PLACEHOLDER_SPECIES_IMAGE;
   }
 
   /** Return to the card grid to pick a different species (keeps the current selection). */

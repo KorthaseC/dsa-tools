@@ -1,5 +1,8 @@
 import { Species, SpeciesType } from '../models/species.model';
 
+/** Image slug used when a species has no licensed artwork. AI-generated silhouette. */
+export const PLACEHOLDER_SPECIES_IMAGE = 'spezies_unknown';
+
 export const ALL_SPECIES: Species[] = [
   // ── Mensch ── RW 88
   {
@@ -80,7 +83,7 @@ export const ALL_SPECIES: Species[] = [
     type: SpeciesType.HalfElf,
     name: SpeciesType.HalfElf,
     label: 'Halbelf',
-    image: 'spezies_halbelf',
+    image: PLACEHOLDER_SPECIES_IMAGE,
     apCost: 0,
     baseStats: { le: 5, sk: -4, zk: -6, gs: 8 },
     attributeMods: [{ type: 'choice', selectionOptions: ['MU', 'KL', 'IN', 'CH', 'FF', 'GE', 'KO', 'KK'], modifier: 1 }],
@@ -201,7 +204,7 @@ export const ALL_SPECIES: Species[] = [
     type: SpeciesType.Halforc,
     name: SpeciesType.Halforc,
     label: 'Halbork',
-    image: 'spezies_halbork',
+    image: PLACEHOLDER_SPECIES_IMAGE,
     apCost: 1,
     baseStats: { le: 6, sk: -6, zk: -5, gs: 8 },
     attributeMods: [
@@ -222,7 +225,7 @@ export const ALL_SPECIES: Species[] = [
     type: SpeciesType.Holberker,
     name: SpeciesType.Holberker,
     label: 'Holberker',
-    image: 'spezies_holberker',
+    image: PLACEHOLDER_SPECIES_IMAGE,
     apCost: 1,
     baseStats: { le: 6, sk: -6, zk: -5, gs: 8 },
     attributeMods: [
@@ -265,7 +268,7 @@ export const ALL_SPECIES: Species[] = [
     type: SpeciesType.Nachtalb,
     name: SpeciesType.Nachtalb,
     label: 'Nachtalb',
-    image: 'spezies_nachtalb',
+    image: PLACEHOLDER_SPECIES_IMAGE,
     apCost: 18,
     baseStats: { le: 2, sk: -4, zk: -6, gs: 8 },
     attributeMods: [
