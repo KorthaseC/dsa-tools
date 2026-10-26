@@ -165,3 +165,21 @@
   color: #7a6244;
   font-size: 0.875rem;
 }
+
+// ── Foundry status ─────────────────────────────────────────────────────────
+
+.foundry-status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #3f6b2a;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  i {
+    margin-right: 0.25rem;
+  }
+
+  &--error {
+    color: #8a2a1a;
+  }
+}

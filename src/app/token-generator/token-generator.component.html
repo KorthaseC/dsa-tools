@@ -90,9 +90,21 @@
             }
           </div>
 
-          <a [href]="downloadUrl" [download]="downloadFileName + '.' + generatedFormat" class="no-underline">
-            <p-button label="Token herunterladen" icon="pi pi-download" />
-          </a>
+          <div class="flex flex-wrap gap-2 justify-content-center">
+            <a [href]="downloadUrl" [download]="downloadFileName + '.' + generatedFormat" class="no-underline">
+              <p-button label="Token herunterladen" icon="pi pi-download" [severity]="foundry.canSaveFiles() ? 'secondary' : undefined" />
+            </a>
+            @if (foundry.canSaveFiles()) {
+              <p-button label="In Foundry speichern" icon="pi pi-cloud-upload" [loading]="foundrySaving" (onClick)="saveToFoundry()" />
+            }
+          </div>
+
+          @if (foundryStatus) {
+            <p class="foundry-status" [class.foundry-status--error]="foundryStatus.kind === 'error'" role="status">
+              <i [class]="foundryStatus.kind === 'error' ? 'pi pi-exclamation-triangle' : 'pi pi-check-circle'"></i>
+              {{ foundryStatus.text }}
+            </p>
+          }
         </div>
       </div>
     </div>

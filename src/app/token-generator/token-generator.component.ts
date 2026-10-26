@@ -6,6 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { FileUpload, FileUploadModule } from 'primeng/fileupload';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectButtonModule } from 'primeng/selectbutton';
+import { FoundryBridgeService, FoundryFileVariant } from '../shared/foundry-bridge.service';
 import { PageIntroComponent } from '../shared/page-intro/page-intro.component';
 
 /** Ratio of the inner coin circle radius to half the canvas width (0..1).
@@ -38,6 +39,15 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
     { label: 'PNG', value: 'png' },
     { label: 'WebP', value: 'webp' },
   ];
+
+  /** Set when the page runs inside the Foundry webviewer module; enables "save to Foundry". */
+  public readonly foundry = inject(FoundryBridgeService);
+  public foundrySaving = false;
+  /** Both formats of the last generated token; Foundry lets the GM choose PNG, WebP or both. */
+  private generatedPngUrl: string | null = null;
+  private generatedWebpUrl: string | null = null;
+  /** Outcome of the last "save to Foundry" for the current token, shown below the buttons. */
+  public foundryStatus: { kind: 'success' | 'error'; text: string } | null = null;
 
   private img: HTMLImageElement | null = null;
   private coinImg: HTMLImageElement | null = null;
@@ -134,6 +144,9 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
           this.fitImageToCircle();
           this.imageLoaded = true;
           this.downloadUrl = null;
+          this.generatedPngUrl = null;
+          this.generatedWebpUrl = null;
+          this.foundryStatus = null;
           this.cdr.markForCheck();
           // Paints straight away when the canvas is already mounted (second
           // and later images). On the first image the element does not exist
@@ -152,11 +165,46 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
       return;
     }
     this.draw(true);
-    this.generatedFormat = this.downloadFormat;
-    this.downloadUrl = canvas.toDataURL(`image/${this.downloadFormat}`);
+    this.generatedPngUrl = canvas.toDataURL('image/png');
+    // Browsers without WebP encoding silently return a PNG; then only PNG is offered.
+    const webpUrl = canvas.toDataURL('image/webp');
+    this.generatedWebpUrl = webpUrl.startsWith('data:image/webp') ? webpUrl : null;
+    this.generatedFormat = this.downloadFormat === 'webp' && this.generatedWebpUrl ? 'webp' : 'png';
+    this.downloadUrl = this.generatedFormat === 'webp' ? this.generatedWebpUrl : this.generatedPngUrl;
     this.isEditingFileName = false;
+    this.foundryStatus = null;
     // Restore the editor view after capturing
     requestAnimationFrame(() => this.draw(false));
+  }
+
+  /**
+   * Hands the generated token to Foundry in both formats. In Foundry's file browser the GM picks
+   * the folder and whether PNG, WebP or both are stored; the currently selected format comes first.
+   */
+  public async saveToFoundry(): Promise<void> {
+    if (!this.generatedPngUrl || this.foundrySaving) {
+      return;
+    }
+    this.confirmFileName();
+    this.foundrySaving = true;
+    this.foundryStatus = null;
+    try {
+      const variants: FoundryFileVariant[] = [{ blob: this.dataUrlToBlob(this.generatedPngUrl), fileName: `${this.downloadFileName}.png` }];
+      if (this.generatedWebpUrl) {
+        const webp = { blob: this.dataUrlToBlob(this.generatedWebpUrl), fileName: `${this.downloadFileName}.webp` };
+        if (this.generatedFormat === 'webp') variants.unshift(webp);
+        else variants.push(webp);
+      }
+      const result = await this.foundry.saveFile(variants);
+      if (result.status === 'saved') {
+        this.foundryStatus = { kind: 'success', text: `In Foundry gespeichert: ${result.paths.join(', ')}` };
+      } else if (result.status === 'error') {
+        this.foundryStatus = { kind: 'error', text: result.message };
+      }
+    } finally {
+      this.foundrySaving = false;
+      this.cdr.markForCheck();
+    }
   }
 
   public confirmFileName(): void {
@@ -169,6 +217,9 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
     // detach the listeners on its own.
     this.imageLoaded = false;
     this.downloadUrl = null;
+    this.generatedPngUrl = null;
+    this.generatedWebpUrl = null;
+    this.foundryStatus = null;
     this.img = null;
   }
 
@@ -368,6 +419,18 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
     const dx = e.touches[0].clientX - e.touches[1].clientX;
     const dy = e.touches[0].clientY - e.touches[1].clientY;
     return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  /** Converts a base64 data URL (as produced by canvas.toDataURL) into a Blob. */
+  private dataUrlToBlob(dataUrl: string): Blob {
+    const [header, base64] = dataUrl.split(',');
+    const mimeType = /data:([^;]+)/.exec(header)?.[1] ?? 'image/png';
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index++) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    return new Blob([bytes], { type: mimeType });
   }
 
   private preloadCoinImage(): void {

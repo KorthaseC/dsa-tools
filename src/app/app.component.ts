@@ -4,6 +4,7 @@ import { filter, map } from 'rxjs';
 import { FooterComponent } from './footer/footer.component';
 import { HeaderComponent } from './header/header.component';
 import { SeoRouteData, SeoService } from './shared/seo.service';
+import { FoundryBridgeService } from './shared/foundry-bridge.service';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,7 @@ export class AppComponent implements OnInit {
   private readonly seo = inject(SeoService);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly foundryBridge = inject(FoundryBridgeService);
 
   public ngOnInit(): void {
     // Also runs on the server: this is what writes title/description/canonical/OG into the
@@ -28,6 +30,9 @@ export class AppComponent implements OnInit {
         map(() => this.getPrimaryRoute().snapshot.data as SeoRouteData)
       )
       .subscribe((data) => this.seo.update(data, this.router.url));
+
+    // Connects to the Foundry VTT webviewer module when the site is embedded there (no-op otherwise).
+    this.foundryBridge.start();
   }
 
   private applySeo(): void {
