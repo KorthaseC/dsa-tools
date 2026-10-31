@@ -644,33 +644,11 @@ p-tabpanel {
     }
   }
 
-  .p-accordion-header {
-    background: #1e1a14;
-    border: none;
-    transition: background 0.15s;
-    color: $gold-primary;
-
-    &:hover {
-      background: $surface-warm-accent !important;
-
-      .p-accordion-header-text {
-        color: $gold-primary;
-      }
-    }
-
-    .p-accordion-header-text {
-      color: $gold-muted;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-    }
-
-    .p-accordion-toggle-icon {
-      color: $gold-dim;
-      font-size: 0.75rem;
-    }
-  }
+  // A `.p-accordion-header` block used to sit here with a serif type scale and its own colours. It never
+  // matched anything: `p-accordion-header` is the component's TAG selector, not a class (the class is
+  // `.p-accordionheader`). Rewriting it to the real class would have silently switched on styling that
+  // had been dormant since v21, so it was removed instead — the header's look comes entirely from the
+  // `--p-accordion-header-*` tokens above. Reviving that typography is a design decision of its own.
 
   .p-accordion-content {
     background: $surface-warm-accent;

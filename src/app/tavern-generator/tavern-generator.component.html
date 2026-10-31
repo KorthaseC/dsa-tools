@@ -63,14 +63,14 @@
     }
   </div>
 
-  <p-table [value]="guestLevels" styleClass="p-datatable-sm mb-3">
-    <ng-template pTemplate="header">
+  <p-table [value]="guestLevels" size="small" class="mb-3">
+    <ng-template #header>
       <tr>
         <th>Tageszeit</th>
         <th>Gäste</th>
       </tr>
     </ng-template>
-    <ng-template pTemplate="body" let-element>
+    <ng-template #body let-element>
       <tr>
         <td>{{ dayTimeNames[element.dayTime] }}</td>
         <td>{{ guestLevelNames[element.guestLevel] }}</td>
