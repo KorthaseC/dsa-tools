@@ -1,0 +1,195 @@
+@if (store.drawing(); as drawing) {
+  <article class="result-card detail-card" aria-live="polite">
+    <header class="detail-card__header">
+      <div>
+        <h3 class="detail-card__name">{{ drawing.target.kind === 'new' ? 'Neuer Weg' : 'Verlauf neu zeichnen' }}</h3>
+        <span class="result-label">{{ drawing.points.length }} {{ drawing.points.length === 1 ? 'Punkt' : 'Punkte' }}</span>
+      </div>
+    </header>
+    @if (drawing.target.kind === 'new') {
+      <div class="editor-form">
+        <label for="editor-draw-type">Art</label>
+        <p-select inputId="editor-draw-type" [options]="wayTypeOptions" optionLabel="label" optionValue="value" [ngModel]="store.drawType()" (ngModelChange)="store.drawType.set($event)" />
+      </div>
+      @if (!drawing.start) {
+        <p class="detail-card__note">Klicke den Anfang an: einen Ort, eine Kreuzung, einen Weg (er wird dort geteilt) oder freies Gelände.</p>
+      } @else {
+        <p class="detail-card__note">
+          Klicke die Linie auf der Karte entlang. Ein Klick auf einen Ort oder Weg beendet den Weg dort, Doppelklick oder Enter beendet ihn auf freiem Gelände.
+          @if (store.drawType() === 'f') {
+            Einen Fluss <strong>in Fließrichtung</strong> zeichnen.
+          }
+        </p>
+      }
+    } @else {
+      <p class="detail-card__note">Klicke den neuen Verlauf von einem Ende zum anderen. Die beiden Orte bleiben die Enden. Doppelklick oder Enter: fertig.</p>
+    }
+    @if (snapHint(); as hint) {
+      <p class="editor-snap" [class.editor-snap--docks]="hint.docks">
+        <i class="pi" [class.pi-link]="hint.docks" [class.pi-map-marker]="!hint.docks"></i> {{ hint.text }}
+      </p>
+    }
+    <div class="detail-card__actions">
+      @if (drawing.target.kind === 'reshape' || drawing.start) {
+        <button pButton type="button" size="small" (click)="store.finishDrawing()"><i class="pi pi-check"></i> Fertig</button>
+      }
+      <button pButton type="button" size="small" severity="secondary" (click)="store.undoDrawPoint()"><i class="pi pi-undo"></i> Punkt zurück</button>
+      <button pButton type="button" size="small" severity="secondary" text (click)="store.cancelDrawing()">Abbrechen</button>
+    </div>
+    <p class="detail-card__note">Rücktaste: letzten Punkt entfernen · Esc: abbrechen</p>
+  </article>
+}
+
+@if (store.draft(); as draft) {
+  <article class="result-card detail-card" aria-live="polite">
+    <header class="detail-card__header">
+      <div>
+        <h3 class="detail-card__name">Neuer Ort</h3>
+        <span class="result-label">bei {{ draft.x }}, {{ draft.y }} – auf der Karte neu setzen per Klick</span>
+      </div>
+    </header>
+    <form class="editor-form" (ngSubmit)="create()">
+      <label for="editor-new-name">Name</label>
+      <input pInputText id="editor-new-name" name="newName" autocomplete="off" [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
+      <label for="editor-new-type">Typ</label>
+      <p-select inputId="editor-new-type" name="newType" [options]="typeOptions" optionLabel="label" optionValue="value" [ngModel]="newType()" (ngModelChange)="newType.set($event)" />
+      <div class="detail-card__actions">
+        <button pButton type="submit" size="small" [disabled]="!newName().trim()"><i class="pi pi-check"></i> Anlegen</button>
+        <button pButton type="button" size="small" severity="secondary" text (click)="cancelDraft()">Abbrechen</button>
+      </div>
+    </form>
+  </article>
+}
+
+@if (node(); as node) {
+  <article class="result-card detail-card" aria-live="polite">
+    <header class="detail-card__header">
+      <div>
+        <h3 class="detail-card__name">{{ title() }}</h3>
+        <span class="result-label">{{ kindLabel() }}</span>
+      </div>
+      <button pButton type="button" text rounded size="small" iconOnly aria-label="Auswahl aufheben" (click)="store.select(null)">
+        <i class="pi pi-times"></i>
+      </button>
+    </header>
+
+    <dl class="detail-card__facts">
+      <dt>ID</dt>
+      <dd>{{ node.id }}</dd>
+      <dt>Position</dt>
+      <dd>{{ node.x }}, {{ node.y }}</dd>
+      <dt>Herkunft</dt>
+      <dd>{{ nodeProvenance() }}</dd>
+      @if (node.place?.labelled !== undefined) {
+        <dt>Kramer-Schrift erkannt</dt>
+        <dd>{{ node.place!.labelled ? 'ja' : 'nein' }}</dd>
+      }
+    </dl>
+
+    @if (node.place) {
+      <form class="editor-form" (ngSubmit)="save()">
+        <label for="editor-name">Name</label>
+        <input
+          pInputText
+          id="editor-name"
+          name="name"
+          autocomplete="off"
+          [placeholder]="node.kind === 'unnamed' ? 'Name vergeben – wird zum Ort' : ''"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event)"
+        />
+        <label for="editor-type">Typ</label>
+        <p-select inputId="editor-type" name="type" [options]="typeOptions" optionLabel="label" optionValue="value" [ngModel]="type()" (ngModelChange)="type.set($event)" />
+        <div class="detail-card__actions">
+          <button pButton type="submit" size="small" [disabled]="!formChanged()"><i class="pi pi-check"></i> Übernehmen</button>
+        </div>
+      </form>
+    }
+
+    <p class="detail-card__note">Zum Verschieben den roten Ring auf der Karte ziehen.</p>
+
+    <h4 class="detail-card__section-title">Wege ({{ store.nodeWays().length }})</h4>
+    @if (store.nodeWays().length) {
+      <ul class="detail-card__chips">
+        @for (w of store.nodeWays(); track w.polyline) {
+          <li>
+            <button type="button" class="detail-card__chip" (click)="showWay(w.polyline)">{{ wayLabels[w.way] }} → {{ nameOf(w.from === node.id ? w.to : w.from) }}</button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="detail-card__note">Kein Weg führt hierher.</p>
+    }
+
+    <h4 class="detail-card__section-title">Entfernen</h4>
+    <div class="detail-card__actions">
+      @if (node.place && store.nodeWays().length) {
+        <button pButton type="button" size="small" severity="secondary" (click)="remove('keepAsJunction')">
+          <i class="pi pi-share-alt"></i> Nur den Ort – Wege bleiben
+        </button>
+      }
+      <button pButton type="button" size="small" severity="danger" text (click)="remove('withWays')">
+        <i class="pi pi-trash"></i> {{ store.nodeWays().length ? 'Samt ' + store.nodeWays().length + ' Wegen' : 'Entfernen' }}
+      </button>
+    </div>
+  </article>
+}
+
+@if (way(); as way) {
+  <article class="result-card detail-card" aria-live="polite">
+    <header class="detail-card__header">
+      <div>
+        <h3 class="detail-card__name">{{ wayLabels[way.way] }}</h3>
+        <span class="result-label">Weg #{{ way.polyline }}</span>
+      </div>
+      <button pButton type="button" text rounded size="small" iconOnly aria-label="Auswahl aufheben" (click)="store.select(null)">
+        <i class="pi pi-times"></i>
+      </button>
+    </header>
+    <dl class="detail-card__facts">
+      <dt>{{ way.way === 'f' ? 'Von (oben)' : 'Von' }}</dt>
+      <dd>
+        <button type="button" class="detail-card__chip" (click)="showNode(way.from)">{{ nameOf(way.from) }}</button>
+        @if (endInfo(way, way.from); as info) {
+          <span class="editor-end" [class.editor-warn]="info.warn">{{ info.text }}</span>
+        }
+      </dd>
+      <dt>{{ way.way === 'f' ? 'Nach (unten)' : 'Nach' }}</dt>
+      <dd>
+        <button type="button" class="detail-card__chip" (click)="showNode(way.to)">{{ nameOf(way.to) }}</button>
+        @if (endInfo(way, way.to); as info) {
+          <span class="editor-end" [class.editor-warn]="info.warn">{{ info.text }}</span>
+        }
+      </dd>
+      <dt>Länge</dt>
+      <dd>{{ miles(way) }}</dd>
+      <dt>Herkunft</dt>
+      <dd>{{ provenance(way) }}</dd>
+    </dl>
+    @if (wayFix(); as fix) {
+      <p class="detail-card__note editor-warn">Ein Ende dieses Wegs liegt neben seinem Ort. Liegt der Weg auch sonst falsch, zeichne den Verlauf neu.</p>
+      <div class="detail-card__actions">
+        <button pButton type="button" size="small" (click)="store.apply(fix.op)"><i class="pi pi-link"></i> {{ fix.label }}</button>
+      </div>
+    }
+    @if (store.stacked() > 1) {
+      <p class="detail-card__note">Hier liegen {{ store.stacked() }} Wege übereinander – klicke noch einmal auf dieselbe Stelle für den nächsten.</p>
+    }
+    <p class="detail-card__note">
+      Punkte ziehen verschiebt sie, die kleinen Griffe dazwischen fügen einen Punkt ein, Rechtsklick auf einen Punkt entfernt ihn. Für einen ganz anderen Verlauf: neu zeichnen.
+    </p>
+    <div class="editor-form">
+      <label for="editor-way-type">Art</label>
+      <p-select inputId="editor-way-type" [options]="wayTypeOptions" optionLabel="label" optionValue="value" [ngModel]="drawnType(way)" (ngModelChange)="setWayType(way, $event)" />
+    </div>
+    <div class="detail-card__actions">
+      <button pButton type="button" size="small" (click)="store.startDrawing({ kind: 'reshape', polyline: way.polyline })"><i class="pi pi-pencil"></i> Verlauf neu zeichnen</button>
+      @if (way.way === 'f' || way.way === 'fr') {
+        <button pButton type="button" size="small" severity="secondary" (click)="store.apply({ type: 'way.reverse', polyline: way.polyline })">
+          <i class="pi pi-sort-alt"></i> Fließrichtung umkehren
+        </button>
+      }
+      <button pButton type="button" size="small" severity="danger" text (click)="removeWay(way)"><i class="pi pi-trash"></i> Weg entfernen</button>
+    </div>
+  </article>
+}

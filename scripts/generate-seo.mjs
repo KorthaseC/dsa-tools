@@ -28,6 +28,7 @@ const PAGES = [
   { loc: '/smith', lastmod: '2026-08-25', priority: '0.8', changefreq: 'yearly' },
   { loc: '/books', lastmod: '2026-08-25', priority: '0.8', changefreq: 'yearly' },
   { loc: '/token', lastmod: '2026-08-25', priority: '0.7', changefreq: 'yearly' },
+  { loc: '/atlas', lastmod: '2026-10-31', priority: '0.8', changefreq: 'monthly' },
   { loc: '/legal', lastmod: '2026-08-25', priority: '0.4', changefreq: 'yearly' },
   { loc: '/imprint', lastmod: '2026-08-25', priority: '0.4', changefreq: 'yearly' },
 ];

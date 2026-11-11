@@ -1,0 +1,25 @@
+// The route is full-bleed (see app.component), so the map can use the whole content area while the
+// import / intro screen centres itself like every other tool page.
+:host {
+  display: block;
+  height: 100%;
+}
+
+.atlas-intro {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2em 1rem 3rem;
+}
+
+.atlas-checking {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: #6a5030;
+
+  p-progress-spinner {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

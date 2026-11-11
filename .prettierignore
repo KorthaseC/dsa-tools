@@ -5,6 +5,10 @@ src/app/character-creator/constants/*.const.ts
 # Generator raw-output dumps (also git-ignored).
 tools/dsa-data/*.json
 
+# Kartenpaket atlas data: one entry per line on purpose (readable, line-wise diffs); reformatting
+# would only fight the next export.
+src/assets/atlas/kartenpaket/*.json
+
 # Build output
 /dist
 /.angular

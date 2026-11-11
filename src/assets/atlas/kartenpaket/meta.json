@@ -1,0 +1,18 @@
+{
+ "formatVersion": 1,
+ "sourceVersion": "Kartenpaket Aventurien 1.2 (Kramer)",
+ "importedAt": "2026-11-09T23:54:28+00:00",
+ "map": {
+  "width": 7150,
+  "height": 11000
+ },
+ "tileLayers": [
+  {
+   "id": "base",
+   "tileSize": 512,
+   "minZoom": -5,
+   "mimeType": "image/webp"
+  }
+ ],
+ "placeCount": 1463
+}

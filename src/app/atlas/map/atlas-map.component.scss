@@ -1,0 +1,139 @@
+// Global on purpose (ViewEncapsulation.None): Leaflet creates its DOM itself. Leaflet's own CSS is
+// a separate, non-injected bundle (angular.json) loaded by the component, so no other page pays for it.
+
+app-atlas-map {
+  display: block;
+  height: 100%;
+}
+
+.atlas-map {
+  height: 100%;
+  width: 100%;
+  // Deep sea blue around the map instead of Leaflet's grey, so the map edge reads as ocean.
+  // Doubled class: leaflet.css (`.leaflet-container { background: #ddd }`) loads later and would
+  // win a tie in specificity.
+  &.leaflet-container {
+    background: #1d3b52;
+  }
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+
+  // Leaflet blends tiles additively against seams, which leaves light lines where scaled tiles
+  // overlap by a fraction of a pixel. Plain blending instead; gaps are covered by the backdrop.
+  .atlas-tiles img.leaflet-tile {
+    mix-blend-mode: normal;
+  }
+
+  .leaflet-control-attribution {
+    background: rgba(245, 232, 200, 0.85);
+    color: #3a2810;
+    font-size: 0.7rem;
+  }
+
+  // Kartenpaket licence: logo + link, always visible (also on phones, where text would crowd out).
+  .atlas-fanprojekt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: inherit;
+
+    img {
+      display: block;
+      height: 22px;
+      width: auto;
+    }
+
+    @media (max-width: 600px) {
+      .atlas-fanprojekt__long {
+        display: none;
+      }
+    }
+  }
+
+  .leaflet-bar a {
+    background: #f5e8c8;
+    color: #3a2810;
+    border-bottom-color: #c8a96e;
+
+    &:hover {
+      background: #e8dcc0;
+    }
+  }
+}
+
+// Permanent place names: no box, a parchment halo keeps them legible on any terrain.
+.leaflet-tooltip.atlas-label {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #2a1a08;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1;
+  text-shadow:
+    0 0 2px #f5e8c8,
+    0 0 3px #f5e8c8,
+    0 0 4px #f5e8c8;
+  white-space: nowrap;
+
+  &::before {
+    display: none;
+  }
+
+  &.atlas-label--m {
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &.atlas-label--c {
+    font-size: 0.95rem;
+  }
+
+  &.atlas-label--l {
+    font-style: italic;
+  }
+}
+
+.leaflet-tooltip.atlas-hover-label {
+  background: #f5e8c8;
+  border: 1px solid #8a6a3e;
+  color: #2a1a08;
+  font-weight: 600;
+}
+
+// Waypoint badges; same look as .route-badge in the route panel.
+.atlas-route-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #3a2810;
+  border-radius: 50%;
+  background: #f5e8c8;
+  color: #2a1a08;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+
+  &--start {
+    background: #2e6b2e;
+    color: #fff;
+  }
+
+  &--goal {
+    background: #b3261e;
+    color: #fff;
+  }
+}
+
+.atlas-scale {
+  border: 2px solid #3a2810;
+  border-top: 0;
+  background: rgba(245, 232, 200, 0.8);
+  color: #2a1a08;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  padding: 0 4px;
+  white-space: nowrap;
+}

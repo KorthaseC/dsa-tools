@@ -1,0 +1,209 @@
+:host {
+  display: block;
+}
+
+.route-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.route-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(200, 169, 110, 0.4);
+
+  .section-label {
+    border-bottom: 0;
+  }
+}
+
+.route-panel__subtitle {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #5a3a10;
+}
+
+.route-panel__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #6a5030;
+}
+
+.route-waypoints {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.route-waypoint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+}
+
+.route-waypoint__name {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2a1a08;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+// Same badges as the route markers on the map.
+.route-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid #3a2810;
+  border-radius: 50%;
+  background: #f5e8c8;
+  color: #2a1a08;
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  &--start {
+    background: #2e6b2e;
+    color: #fff;
+  }
+
+  &--goal {
+    background: #b3261e;
+    color: #fff;
+  }
+}
+
+.route-travel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.route-travel__row {
+  display: grid;
+  grid-template-columns: 1fr 7.5rem;
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+}
+
+.route-travel__toggle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: #3a2810;
+  cursor: pointer;
+}
+
+.route-travel__mode {
+  min-width: 0;
+}
+
+.route-summary {
+  margin-bottom: 0;
+}
+
+.route-summary__main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.route-summary__value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #2a1a08;
+}
+
+.route-summary__split {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.875rem;
+  color: #3a2810;
+}
+
+.route-leg__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.35rem;
+  color: #2a1a08;
+  font-size: 0.9rem;
+}
+
+.route-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.route-stage {
+  display: grid;
+  grid-template-columns: 0.35rem 1fr auto;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  background: rgba(245, 232, 200, 0.7);
+  border: 1px solid rgba(138, 106, 62, 0.4);
+  border-radius: 4px;
+  color: #2a1a08;
+}
+
+.route-stage__swatch {
+  border-radius: 2px;
+
+  &--dashed {
+    // dashed ways (Pfade, Seewege) as a striped bar
+    -webkit-mask: repeating-linear-gradient(to bottom, #000 0 6px, transparent 6px 10px);
+    mask: repeating-linear-gradient(to bottom, #000 0 6px, transparent 6px 10px);
+  }
+}
+
+.route-stage__title {
+  font-weight: 600;
+}
+
+.route-stage__meta,
+.route-stage__via {
+  font-size: 0.8rem;
+  color: #6a5030;
+}
+
+.route-stage__numbers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}

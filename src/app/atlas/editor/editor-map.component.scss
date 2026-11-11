@@ -1,0 +1,47 @@
+// Global (ViewEncapsulation.None) like the shared map styles, but only in the editor's chunk, so
+// the production build carries none of it.
+
+.editor-map--add {
+  cursor: crosshair;
+}
+
+// Ring around the selected node; the marker itself is the drag handle.
+.editor-drag-handle {
+  border: 3px solid #b3261e;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  cursor: move;
+}
+
+.editor-vertex {
+  box-sizing: border-box;
+  border: 2px solid #7b1fa2;
+  border-radius: 2px;
+  background: #ffffff;
+  cursor: move;
+}
+
+.editor-vertex--new {
+  border-width: 1.5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.editor-label {
+  margin: -0.55rem 0 0 0.55rem;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1a0f04;
+  text-shadow:
+    0 0 2px #fffbe8,
+    0 0 2px #fffbe8,
+    0 0 3px #fffbe8;
+  pointer-events: none;
+}
+
+// Over a way or node a click would dock to while drawing (see the green preview).
+.editor-map--add.editor-map--snap,
+.editor-map--snap .leaflet-interactive {
+  cursor: copy;
+}

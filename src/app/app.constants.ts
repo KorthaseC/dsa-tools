@@ -21,6 +21,7 @@ export const APP_ROUTES = {
   smith: '/smith',
   books: '/books',
   token: '/token',
+  atlas: '/atlas',
   character: '/character',
   characterCreator: '/character-creator',
   characterSheet: '/character-sheet',
@@ -56,6 +57,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   characterCreatorTitle: 'Charaktererschaffung',
   characterSheetTitle: 'Heldenbogen',
   tokenGeneratorTitle: 'Token Generator',
+  atlasTitle: 'Aventurien Routenplaner',
   notFoundTitle: 'Seite nicht gefunden',
 };
 
@@ -72,6 +74,7 @@ export const META_DESCRIPTIONS: Record<string, string> = {
   smith: 'Preise, Waffen und Rüstungen beim Schmied berechnen – inklusive zufälliger Sonderfertigkeiten und Materialien.',
   books: 'Zufällige Bücher, Schriftrollen und Aufzeichnungen mit Titel und Inhalt für Bibliotheken und Fundstücke im Abenteuer.',
   token: 'Eigenes Bild in einen runden Charakter-Token umwandeln – passend für Roll20, Foundry VTT oder digitale Spielrunden.',
+  atlas: 'Reisen durch Aventurien planen: schnellste Route über Straßen, Flüsse und Seewege mit Meilen und Reisetagen für Fußgänger, Reiter und Schiffe.',
   character:
     'DSA5-Helden Schritt für Schritt erschaffen: Spezies, Kultur, Profession, Eigenschaften, Talente und Sonderfertigkeiten bis zur fertigen Heldenurkunde als PDF.',
   'character-creator': 'Der Schritt-für-Schritt-Assistent der DSA5-Heldenerschaffung: Spezies, Kultur und Profession wählen, Eigenschaften und Talente verteilen.',

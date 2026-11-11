@@ -1,0 +1,91 @@
+.detail-card {
+  margin-bottom: 0;
+}
+
+.detail-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.detail-card__name {
+  margin: 0 0 0.15rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2a1a08;
+}
+
+.detail-card__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  color: #2a1a08;
+
+  dt {
+    color: #6a5030;
+    font-size: 0.875rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.detail-card__era {
+  margin: 0;
+}
+
+.detail-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.detail-card__wiki {
+  color: #5a3a10;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.detail-card__note {
+  margin: 0;
+  color: #6a5030;
+  font-size: 0.875rem;
+}
+
+.detail-card__section-title {
+  margin: 0.25rem 0 0;
+  color: #6a5030;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.detail-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-card__chip {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid #c8a96e;
+  border-radius: 1rem;
+  background: #f5e8c8;
+  color: #2a1a08;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: #e8dcc0;
+  }
+}

@@ -1,0 +1,64 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.atlas-workspace {
+  display: grid;
+  grid-template-columns: minmax(18rem, 24rem) 1fr;
+  height: 100%;
+}
+
+.atlas-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 1rem 2rem;
+  overflow-y: auto;
+  background: #e8dcc0;
+  border-right: 1px solid #8a6a3e;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.25);
+  z-index: 1; // shadow over the map
+}
+
+// The global h2 rule (xx-large, !important) is sized for page sections; in the narrow sidebar the
+// section headings use the plain .section-label size. ::ng-deep reaches the child panels' headings.
+.atlas-sidebar ::ng-deep h2.section-label {
+  font-size: 1.05rem !important;
+}
+
+.atlas-sidebar__hint {
+  margin: 0.5rem 0 0;
+  color: #6a5030;
+  font-size: 0.875rem;
+}
+
+.atlas-sidebar__data {
+  margin-top: auto; // pinned to the bottom when there is room
+}
+
+.atlas-map-area {
+  position: relative;
+  min-height: 0;
+}
+
+// Phones: map on top, the sidebar scrolls below it.
+@media (max-width: 768px) {
+  .atlas-workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: 55vh auto;
+    height: auto;
+    min-height: 100%;
+  }
+
+  .atlas-sidebar {
+    order: 2;
+    overflow: visible;
+    border-right: 0;
+    border-top: 1px solid #8a6a3e;
+  }
+
+  .atlas-map-area {
+    order: 1;
+  }
+}

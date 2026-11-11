@@ -2,7 +2,7 @@
 
 <div id="dice-box" class="dice-box"></div>
 
-<main class="main-container">
+<main class="main-container" [class.main-container--full-bleed]="fullBleed()">
   <div class="main-content">
     <div class="content-wrapper">
       <router-outlet></router-outlet>

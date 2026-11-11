@@ -1,0 +1,139 @@
+:host {
+  display: block;
+}
+
+h2.section-label {
+  font-size: 1.05rem !important; // the global h2 rule is sized for page sections
+}
+
+.editor-note {
+  margin: 0;
+  color: #6a5030;
+  font-size: 0.875rem;
+}
+
+.editor-warn {
+  color: #9a2a1a;
+}
+
+// While drawing: what a click at the pointer would do.
+.editor-snap {
+  margin: 0.5rem 0 0;
+  padding: 0.3rem 0.5rem;
+  border-left: 3px solid #b8a27a;
+  color: #4a3820;
+  font-size: 0.875rem;
+
+  &--docks {
+    border-left-color: #00b050;
+    background: rgba(0, 176, 80, 0.1);
+    font-weight: 600;
+  }
+}
+
+// A way end in the way panel: how it is tied in.
+.editor-end {
+  display: block;
+  margin-top: 0.15rem;
+  color: #6a5030;
+  font-size: 0.8rem;
+}
+
+.editor-form {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+
+  label {
+    color: #6a5030;
+    font-size: 0.875rem;
+  }
+
+  .detail-card__actions {
+    margin-top: 0.4rem;
+  }
+}
+
+.editor-group {
+  margin-bottom: 0.5rem;
+  border-left: 4px solid #8a6a3e;
+  padding-left: 0.5rem;
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #2a1a08;
+  }
+
+  &--error {
+    border-color: #b3261e;
+  }
+
+  &--warn {
+    border-color: #d07a12;
+  }
+}
+
+.editor-group__count {
+  display: inline-block;
+  min-width: 1.5rem;
+  padding: 0 0.35rem;
+  border-radius: 1rem;
+  background: #c8a96e;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.editor-list {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.15rem 0;
+    font-size: 0.875rem;
+  }
+}
+
+.editor-list__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #5a3a10;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.editor-log {
+  border-bottom: 1px solid #d8c49a;
+
+  > div {
+    display: grid;
+  }
+
+  &--reverted .editor-log__text {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+}
+
+.editor-log__meta {
+  color: #6a5030;
+  font-size: 0.75rem;
+}
+
+.editor-log__conflict {
+  color: #9a2a1a;
+  font-size: 0.8rem;
+}
+
+// Sent, but not confirmed by the server yet.
+.editor-log--pending {
+  opacity: 0.65;
+}

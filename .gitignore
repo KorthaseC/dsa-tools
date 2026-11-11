@@ -62,3 +62,12 @@ Thumbs.db
 /tools/dsa-data/liturgies.json
 /tools/dsa-data/species.json
 /tools/dsa-data/species-resolved.json
+
+# Copyrighted Foundry module "DSA 5 Atlas / Magna Carta" (Ulisses) — local analysis reference only.
+# The route planner is BYOD: users import their own copy into IndexedDB; nothing of it ships.
+/dsa5-atlas/
+/dsa5-altas/
+dsa5-atlas*.zip
+
+# Lite packages exported from an import contain module material too.
+aventurien-atlas-lite*.zip

@@ -1,0 +1,32 @@
+<div class="atlas-workspace">
+  <aside class="atlas-sidebar" aria-label="Suche und Reiseplanung">
+    <section aria-labelledby="atlas-search-label">
+      <h2 id="atlas-search-label" class="section-label mb-2">Ort suchen</h2>
+      <app-place-search inputId="atlas-search" (picked)="onSearch($event)" />
+      @if (!view.selection()) {
+        <p class="atlas-sidebar__hint">Oder klicke auf der Karte einen Ort, eine Straße, einen Fluss, ein Gewässer oder eine beliebige Stelle an.</p>
+      }
+    </section>
+
+    <app-place-details>
+      @if (view.selectedPlace(); as place) {
+        <p-button label="Start" icon="pi pi-flag" size="small" (onClick)="route.setStart(place.id)" />
+        <p-button label="Ziel" icon="pi pi-flag-fill" size="small" (onClick)="route.setGoal(place.id)" />
+        @if (route.start() && route.goal()) {
+          <p-button label="Stopp" icon="pi pi-plus" size="small" severity="secondary" (onClick)="route.add(place.id)" />
+        }
+      }
+    </app-place-details>
+    <app-way-details />
+    <app-point-details />
+
+    <app-route-panel />
+
+    <app-data-panel class="atlas-sidebar__data" />
+  </aside>
+
+  <div class="atlas-map-area">
+    <app-atlas-map />
+    <app-layer-panel />
+  </div>
+</div>

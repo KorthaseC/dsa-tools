@@ -1,0 +1,10 @@
+/* Web workers (the atlas import). See https://angular.dev/ecosystem/web-workers */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/worker",
+    "lib": ["es2022", "webworker"],
+    "types": []
+  },
+  "include": ["src/**/*.worker.ts"]
+}

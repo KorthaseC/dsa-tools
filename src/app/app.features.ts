@@ -134,6 +134,18 @@ export const APP_FEATURES: AppFeature[] = [
     surfaces: ['about', 'overview'],
   },
   {
+    route: APP_ROUTES.atlas,
+    title: 'Routenplaner',
+    overviewDescription: 'Interaktive Aventurienkarte mit Reiseplanung',
+    aboutDescription:
+      'Plane Reisen durch Aventurien auf einer interaktiven Karte – mit schnellster Route, Meilen und Reisetagen zu Fuß, zu Pferd oder per Schiff.',
+    introText:
+      'Plane Reisen quer durch Aventurien: Der Routenplaner sucht die schnellste Verbindung über Reichsstraßen, Landwege, Flüsse und Seewege und rechnet Meilen und Reisetage für Fußgänger, Reiter, Kutschen und Schiffe aus. Sofort nutzbar ist die Aventurien-Karte aus dem Kartenpaket (DSA-Fanprojekt). Wer die detailliertere Karte möchte, importiert einmalig seine eigene Kopie des Foundry-Moduls „DSA 5 Atlas / Magna Carta Aventurica“ – diese Daten bleiben ausschließlich in deinem Browser.',
+    icon: 'assets/icons/kompass.svg',
+    iconAlt: 'Kompassrose',
+    surfaces: ['about', 'overview'],
+  },
+  {
     route: APP_ROUTES.character,
     title: 'Charaktererschaffung',
     overviewDescription: 'Tool zur Erstellung und Bearbeitung von Helden',

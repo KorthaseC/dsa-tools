@@ -1,0 +1,37 @@
+@if (point()) {
+  <article class="result-card detail-card" aria-live="polite">
+    <header class="detail-card__header">
+      <div>
+        <h3 class="detail-card__name">{{ title() }}</h3>
+        <span class="result-label">Angeklickte Stelle</span>
+      </div>
+      <p-button icon="pi pi-times" [text]="true" [rounded]="true" size="small" ariaLabel="Auswahl aufheben" (onClick)="view.clearSelection()" />
+    </header>
+
+    @if (areas().length) {
+      <dl class="detail-card__facts">
+        @for (area of areas(); track area.kind + area.label) {
+          <dt>{{ area.kind }}</dt>
+          <dd>
+            {{ area.label }}
+            <a [href]="area.wiki" target="_blank" rel="noopener" class="detail-card__wiki" [attr.aria-label]="area.label + ' in Wiki Aventurica suchen'">
+              <i class="pi pi-external-link" aria-hidden="true"></i>
+            </a>
+          </dd>
+        }
+      </dl>
+      @if (eraLabel()) {
+        <p class="result-row--sub detail-card__era">Zugehörigkeit nach Stand {{ eraLabel() }}</p>
+      }
+    } @else if (hasAreaLayers()) {
+      <p class="detail-card__note">Für diese Stelle sind keine Gebiete hinterlegt.</p>
+    }
+
+    @if (nearest(); as nearest) {
+      <h4 class="detail-card__section-title">Nächster Ort (Luftlinie)</h4>
+      <ul class="detail-card__chips">
+        <li><button type="button" class="detail-card__chip" (click)="pick(nearest.place)">{{ nearest.place.name }} · {{ nearest.miles }}</button></li>
+      </ul>
+    }
+  </article>
+}

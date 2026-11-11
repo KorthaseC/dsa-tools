@@ -12,6 +12,7 @@
     "src/**/*.d.ts",
     "src/**/*.ts"
   ],
+  "exclude": ["src/**/*.worker.ts"],
   "angularCompilerOptions": {
     "extendedDiagnostics": {
       "checks": {

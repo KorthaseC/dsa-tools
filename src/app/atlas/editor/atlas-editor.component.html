@@ -1,0 +1,159 @@
+@switch (store.status()) {
+  @case ('ready') {
+    <div class="editor">
+      <aside class="editor__sidebar" aria-label="Datensatz bearbeiten">
+        <section>
+          <h2 class="section-label mb-2">Datensatz-Editor</h2>
+          <p [class]="'editor-sync editor-sync--' + store.connection()" role="status">
+            @switch (store.connection()) {
+              @case ('live') {
+                <i class="pi pi-circle-fill"></i>
+                @if (store.pending().length) {
+                  Gemeinsam – speichert …
+                } @else {
+                  Gemeinsam – alle sehen deine Änderungen
+                }
+              }
+              @case ('offline') {
+                <i class="pi pi-exclamation-triangle"></i>
+                Keine Verbindung zum Server ({{ store.connectionError() }}).
+                @if (store.pending().length) {
+                  {{ store.pending().length }} {{ store.pending().length === 1 ? 'Änderung wartet' : 'Änderungen warten' }} – nicht neu laden.
+                } @else {
+                  Neuer Versuch alle paar Sekunden.
+                }
+              }
+              @case ('local') {
+                <i class="pi pi-desktop"></i>
+                Nur in diesem Browser gespeichert (kein Server)
+              }
+            }
+          </p>
+          @if (store.notice(); as notice) {
+            <p class="editor-sync__notice" role="status">{{ notice }}</p>
+          }
+          @if (store.rejection(); as rejection) {
+            <p class="editor-sync__rejection" role="alert">
+              {{ rejection }}
+              <button pButton type="button" size="small" text iconOnly aria-label="Hinweis schließen" (click)="store.rejection.set(null)">
+                <i class="pi pi-times"></i>
+              </button>
+            </p>
+          }
+          @if (store.backlog().length) {
+            <div class="editor-sync__backlog">
+              @if (store.canImportBacklog()) {
+                <p>
+                  In diesem Browser liegen {{ store.backlog().length }} Änderungen aus der Zeit vor dem gemeinsamen Protokoll. Noch hat niemand live
+                  bearbeitet, du kannst sie übernehmen.
+                </p>
+                <div class="editor__tools">
+                  <button pButton type="button" size="small" (click)="store.importBacklog()"><i class="pi pi-upload"></i> Übernehmen</button>
+                  <button pButton type="button" size="small" severity="secondary" outlined (click)="store.discardBacklog()">Verwerfen</button>
+                </div>
+              } @else {
+                <p>
+                  In diesem Browser liegen {{ store.backlog().length }} ältere Änderungen. Sie lassen sich nicht mehr übernehmen, weil schon gemeinsam
+                  bearbeitet wird.
+                </p>
+                <div class="editor__tools">
+                  <button pButton type="button" size="small" severity="secondary" outlined (click)="store.discardBacklog()">Verwerfen</button>
+                </div>
+              }
+            </div>
+          }
+          <label class="editor__label" for="editor-author">Dein Name (fürs Protokoll)</label>
+          <input pInputText id="editor-author" autocomplete="nickname" [ngModel]="store.author()" (ngModelChange)="store.author.set($event)" />
+
+          <label class="editor__label editor__label--gap" for="editor-search">Ort suchen</label>
+          <app-place-search inputId="editor-search" [places]="searchable()" [clearOnSelect]="true" (picked)="onSearch($event)" />
+
+          <div class="editor__tools" role="group" aria-label="Werkzeug">
+            <button pButton type="button" size="small" [outlined]="store.mode() !== 'select'" [attr.aria-pressed]="store.mode() === 'select'" (click)="setMode('select')">
+              <i class="pi pi-arrows-alt"></i> Auswählen &amp; verschieben
+            </button>
+            <button pButton type="button" size="small" [outlined]="store.mode() !== 'add'" [attr.aria-pressed]="store.mode() === 'add'" (click)="setMode('add')">
+              <i class="pi pi-map-marker"></i> Ort setzen
+            </button>
+            <button
+              pButton
+              type="button"
+              size="small"
+              [outlined]="store.drawing()?.target?.kind !== 'new'"
+              [attr.aria-pressed]="store.drawing()?.target?.kind === 'new'"
+              (click)="setMode('draw')"
+            >
+              <i class="pi pi-pencil"></i> Weg zeichnen
+            </button>
+          </div>
+          @if (store.mode() === 'add' && !store.draft()) {
+            <p class="editor__note">Klicke auf der Karte auf den Punkt des neuen Orts. Esc bricht ab.</p>
+          }
+          <div class="editor__switch">
+            <p-checkbox inputId="editor-drag" [binary]="true" [ngModel]="store.dragWays()" (ngModelChange)="store.dragWays.set($event)" />
+            <label for="editor-drag">Wege beim Verschieben mitziehen</label>
+          </div>
+          <div class="editor__switch">
+            <p-checkbox inputId="editor-labels" [binary]="true" [ngModel]="store.showLabels()" (ngModelChange)="store.showLabels.set($event)" />
+            <label for="editor-labels">Namen auf der Karte zeigen (ab mittlerem Zoom)</label>
+          </div>
+        </section>
+
+        <app-editor-selection-panel />
+
+        <app-editor-checks-panel />
+
+        <app-editor-log-panel />
+
+        @if (store.stats(); as stats) {
+          <section>
+            <h2 class="section-label mb-2">Netz</h2>
+            <dl class="detail-card__facts">
+              <dt>Orte</dt>
+              <dd>{{ stats.places }} (davon {{ stats.verifiedPlaces }} geprüft)</dd>
+              <dt>Unbenannte Knoten</dt>
+              <dd>{{ stats.unnamed }}</dd>
+              <dt>Kreuzungen</dt>
+              <dd>{{ stats.junctions }}</dd>
+              @for (type of wayOrder; track type) {
+                <dt>{{ wayLabels[type] }}</dt>
+                <dd>{{ stats.ways[type] ?? 0 }}</dd>
+              }
+            </dl>
+          </section>
+        }
+
+        <section class="editor__export">
+          <h2 class="section-label mb-2">Export</h2>
+          <div class="editor__tools">
+            <button pButton type="button" size="small" (click)="downloadDataset()"><i class="pi pi-download"></i> dataset.json</button>
+            <button pButton type="button" size="small" severity="secondary" (click)="downloadMeta()"><i class="pi pi-download"></i> meta.json</button>
+          </div>
+          <p class="editor__note">
+            @if (store.changed()) {
+              Mit deinen Änderungen, als Revision {{ (store.base()?.revision ?? 0) + 1 }}.
+            } @else {
+              Unverändert – identisch mit der ausgelieferten Datei.
+            }
+            Beide Dateien ersetzen <code>assets/atlas/kartenpaket/</code> auf dem Live-System. Lädt der Dev-Build danach dieselbe Datei als Basis, beginnt das Protokoll neu.
+          </p>
+        </section>
+      </aside>
+
+      <div class="editor__map">
+        <app-editor-map />
+      </div>
+    </div>
+  }
+  @case ('error') {
+    <div class="result-card editor__message" role="alert">
+      <span class="result-label">Datensatz konnte nicht geladen werden</span>
+      <p class="result-value">{{ store.error() }}</p>
+    </div>
+  }
+  @default {
+    <div class="editor__message" role="status">
+      <p-progress-spinner strokeWidth="4" ariaLabel="Lade Datensatz" />
+    </div>
+  }
+}

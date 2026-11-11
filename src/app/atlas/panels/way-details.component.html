@@ -1,0 +1,57 @@
+@if (course(); as course) {
+  <article class="result-card detail-card" aria-live="polite">
+    <header class="detail-card__header">
+      <div>
+        <h3 class="detail-card__name">{{ title() }}</h3>
+        @if (places().length) {
+          <span class="result-label">
+            {{ places()[0].name }} {{ course.way === 'f' ? '→' : '–' }} {{ places()[places().length - 1].name }}
+          </span>
+        }
+      </div>
+      <p-button icon="pi pi-times" [text]="true" [rounded]="true" size="small" ariaLabel="Auswahl aufheben" (onClick)="view.clearSelection()" />
+    </header>
+
+    <dl class="detail-card__facts">
+      <dt>Länge</dt>
+      <dd>{{ format.miles(miles()) }}</dd>
+      @if (clicked(); as clicked) {
+        <dt>Abschnitt</dt>
+        <dd>{{ clicked.from }} – {{ clicked.to }} ({{ format.miles(clicked.miles) }})</dd>
+      }
+      @for (time of travel(); track time.label) {
+        <dt>{{ time.label }}</dt>
+        <dd>{{ format.days(time.days) }} · {{ format.hours(time.hours) }}</dd>
+      }
+    </dl>
+
+    @if (places().length) {
+      <h4 class="detail-card__section-title">{{ course.way === 'f' ? 'Orte am Fluss (in Fließrichtung)' : course.way === 'm' ? 'Häfen' : 'Orte am Weg' }}</h4>
+      <ul class="detail-card__chips">
+        @for (place of places().slice(0, placeLimit); track place.id) {
+          <li><button type="button" class="detail-card__chip" (click)="pick(place)">{{ place.name }}</button></li>
+        }
+        @if (places().length > placeLimit) {
+          <li class="detail-card__note">… und {{ places().length - placeLimit }} weitere</li>
+        }
+      </ul>
+    }
+
+    @if (nearbyWaters().length) {
+      <h4 class="detail-card__section-title">Benannte Gewässer in der Nähe</h4>
+      <ul class="detail-card__chips">
+        @for (water of nearbyWaters(); track water.id) {
+          <li><button type="button" class="detail-card__chip" (click)="pick(water)">{{ water.name }}</button></li>
+        }
+      </ul>
+    }
+
+    <p class="detail-card__note">
+      Verlauf aus dem Wegenetz rekonstruiert: Er folgt an jeder Kreuzung dem gleichartigen Weg, der am wenigsten abknickt.
+    </p>
+
+    <div class="detail-card__actions">
+      <p-button label="Ganzen Verlauf zeigen" icon="pi pi-arrows-alt" severity="secondary" size="small" (onClick)="show()" />
+    </div>
+  </article>
+}

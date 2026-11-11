@@ -1,0 +1,38 @@
+@if (place(); as place) {
+  <article class="result-card detail-card" aria-live="polite">
+    <header class="detail-card__header">
+      <div>
+        <h3 class="detail-card__name">{{ place.name }}</h3>
+        <span class="result-label">{{ typeLabel() }}</span>
+      </div>
+      <p-button icon="pi pi-times" [text]="true" [rounded]="true" size="small" ariaLabel="Auswahl aufheben" (onClick)="view.select(null)" />
+    </header>
+
+    <dl class="detail-card__facts">
+      @if (inhabitants(); as inhabitants) {
+        <dt>Einwohner</dt>
+        <dd>{{ inhabitants }}</dd>
+      }
+      @for (area of areas(); track area.kind + area.label) {
+        <dt>{{ area.kind }}</dt>
+        <dd>{{ area.label }}</dd>
+      }
+    </dl>
+    @if (areas().length && eraLabel()) {
+      <p class="result-row--sub detail-card__era">Zugehörigkeit nach Stand {{ eraLabel() }}</p>
+    }
+    @if (provenance(); as provenance) {
+      <p class="result-row--sub detail-card__era">{{ provenance }}</p>
+    }
+
+    <div class="detail-card__actions">
+      <ng-content />
+      <p-button label="Zeigen" icon="pi pi-map-marker" severity="secondary" size="small" (onClick)="focus()" />
+      @if (wikiUrl(); as url) {
+        <a [href]="url" target="_blank" rel="noopener" class="detail-card__wiki">
+          <i class="pi pi-external-link" aria-hidden="true"></i> Wiki Aventurica
+        </a>
+      }
+    </div>
+  </article>
+}

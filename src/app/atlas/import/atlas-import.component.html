@@ -1,0 +1,79 @@
+<section class="atlas-kartenpaket" aria-labelledby="atlas-kartenpaket-title">
+  <h2 id="atlas-kartenpaket-title" class="section-label mb-3">Sofort loslegen: Kartenpaket-Karte</h2>
+  <p class="atlas-import__text">
+    Ohne Import nutzbar: die Aventurien-Karte aus dem <strong>Kartenpaket</strong> des DSA-Fanprojekts mit einem daraus
+    abgeleiteten Orts- und Wegenetz (Straßen, Flüsse, Seewege). Orte und Wege wurden automatisch aus der Karte gewonnen und können
+    vereinzelt fehlen oder ungenau sein.
+  </p>
+  <p-button label="Kartenpaket-Karte öffnen" icon="pi pi-map" (onClick)="useKartenpaket()" />
+  <p class="atlas-import__license">
+    Karte: Kartenpaket Aventurien (DSA-Fanprojekt), mit freundlicher Genehmigung der Ulisses Spiele GmbH ·
+    <a href="https://de.wiki-aventurica.de/wiki/Kartenpaket/Lizenz" target="_blank" rel="noopener">Lizenz</a>
+  </p>
+</section>
+
+<section class="atlas-import" aria-labelledby="atlas-import-title">
+  <h2 id="atlas-import-title" class="section-label mb-3">Oder: eigenes Modul „Magna Carta“ importieren</h2>
+
+  <p class="atlas-import__text">
+    Mit der detaillierteren Karte von Steffen Brand arbeitet der Routenplaner, wenn du deine eigene Kopie des Foundry-Moduls
+    <strong>„DSA 5 Atlas / Magna Carta Aventurica“</strong> importierst. Diese Seite liefert sie nicht aus: Du importierst sie
+    einmalig, danach liegen Karte, Orte und Wegenetz in deinem Browser und funktionieren auch offline.
+  </p>
+
+  <ol class="atlas-import__steps">
+    <li>
+      Öffne in deinem Foundry-Datenverzeichnis den Ordner <code>Data/modules/dsa5-atlas</code> – oder nimm das ZIP des Moduls, wie du
+      es heruntergeladen hast.
+    </li>
+    <li>Ziehe den Ordner oder die ZIP-Datei in das Feld unten oder wähle sie über die Schaltflächen aus.</li>
+    <li>Der Import zerlegt die Karte einmalig in Kacheln. Das dauert je nach Rechner ein bis drei Minuten.</li>
+  </ol>
+
+  <div
+    class="atlas-dropzone"
+    [class.atlas-dropzone--active]="dragging()"
+    [class.atlas-dropzone--busy]="importer.job()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="dragging.set(false)"
+    (drop)="onDrop($event)"
+  >
+    @if (importer.job()) {
+      <div class="atlas-dropzone__progress" role="status" aria-live="polite">
+        <span class="atlas-dropzone__step">{{ stepLabel() }} …</span>
+        <p-progress-bar [value]="percent()" [showValue]="true" />
+        <span class="atlas-dropzone__hint">Bitte lass diesen Tab geöffnet, bis der Import abgeschlossen ist.</span>
+      </div>
+    } @else {
+      <i class="pi pi-map atlas-dropzone__icon" aria-hidden="true"></i>
+      <p class="atlas-dropzone__title">Modulordner oder ZIP-Datei hierher ziehen</p>
+      <div class="flex flex-wrap gap-2 justify-content-center">
+        <p-button label="Ordner wählen" icon="pi pi-folder-open" (onClick)="chooseFolder()" />
+        <p-button label="ZIP-Datei wählen" icon="pi pi-file" severity="secondary" (onClick)="chooseZip()" />
+      </div>
+      <p class="atlas-dropzone__hint">Ein hier exportiertes Lite-Paket (.zip) funktioniert genauso – ganz ohne Wartezeit.</p>
+    }
+  </div>
+
+  <input #folderInput type="file" webkitdirectory multiple hidden (change)="onInput($event)" />
+  <input #zipInput type="file" accept=".zip,application/zip" hidden (change)="onInput($event)" />
+
+  @if (importer.error(); as error) {
+    <p-message severity="error" class="block mt-3" icon="pi pi-exclamation-triangle">{{ error }}</p-message>
+  }
+
+  <details class="atlas-import__details">
+    <summary>Welche Dateien werden verwendet?</summary>
+    <p>Aus den rund 160&nbsp;MB des Moduls werden nur etwa 25&nbsp;MB gelesen, alles andere wird nicht einmal entpackt:</p>
+    <ul>
+      <li>die hochauflösende Karte (<code>icons/maps/aventurien_steffenbrand_part_*.webp</code>) und die Ebenen mit Gelände- und Gewässernamen</li>
+      <li>Orte, Kreuzungen und Wegenetz (<code>modules/data/nodes.json</code>, <code>crossings.json</code>, <code>edges.json</code>)</li>
+      <li>Reiche, Provinzen und Regionen mit ihren historischen Ständen (<code>modules/data/eras</code>, <code>geojson</code>, <code>regions.json</code>) samt deutschen Namen</li>
+    </ul>
+    <p>Ignoriert werden Geräusche, Wetter- und Musikdateien, Bilder in niedriger Auflösung, Foundry-Szenen und Vorlagen.</p>
+    <p>
+      Die Daten verlassen deinen Rechner nicht. Ein exportiertes Lite-Paket enthält weiterhin urheberrechtlich geschütztes Material von
+      Ulisses Spiele – nutze es nur für deine eigenen Geräte.
+    </p>
+  </details>
+</section>

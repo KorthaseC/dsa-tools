@@ -1,0 +1,25 @@
+@if (state.status() === 'ready') {
+  <app-atlas-workspace />
+} @else {
+  <div class="atlas-intro">
+    <app-page-intro />
+
+    @switch (state.status()) {
+      @case ('error') {
+        <div class="result-card atlas-message" role="alert">
+          <span class="result-label">Lokaler Speicher nicht verfügbar</span>
+          <p class="result-value">{{ state.error() }}</p>
+        </div>
+      }
+      @case ('empty') {
+        <app-atlas-import />
+      }
+      @default {
+        <div class="atlas-checking" role="status">
+          <p-progress-spinner strokeWidth="4" ariaLabel="Lade Atlas-Daten" />
+          <span>Suche nach importierten Atlas-Daten …</span>
+        </div>
+      }
+    }
+  </div>
+}

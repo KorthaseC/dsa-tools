@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+<g stroke="#000" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="450" cy="450" r="448" fill="none" stroke-width="2.7"/>
+  <circle cx="450" cy="450" r="300" fill="none" stroke-width="24"/>
+  <g stroke-width="16">
+    <path d="M 450.0,60.6 L 501.7,398.3 L 450.0,450.0 Z" fill="#000"/>
+    <path d="M 450.0,60.6 L 398.3,398.3 L 450.0,450.0 Z" fill="none"/>
+    <path d="M 625.2,274.8 L 501.9,450.0 L 450.0,450.0 Z" fill="#000"/>
+    <path d="M 625.2,274.8 L 450.0,398.1 L 450.0,450.0 Z" fill="none"/>
+    <path d="M 839.4,450.0 L 501.7,501.7 L 450.0,450.0 Z" fill="#000"/>
+    <path d="M 839.4,450.0 L 501.7,398.3 L 450.0,450.0 Z" fill="none"/>
+    <path d="M 625.2,625.2 L 450.0,501.9 L 450.0,450.0 Z" fill="#000"/>
+    <path d="M 625.2,625.2 L 501.9,450.0 L 450.0,450.0 Z" fill="none"/>
+    <path d="M 450.0,839.4 L 398.3,501.7 L 450.0,450.0 Z" fill="#000"/>
+    <path d="M 450.0,839.4 L 501.7,501.7 L 450.0,450.0 Z" fill="none"/>
+    <path d="M 274.8,625.2 L 398.1,450.0 L 450.0,450.0 Z" fill="#000"/>
+    <path d="M 274.8,625.2 L 450.0,501.9 L 450.0,450.0 Z" fill="none"/>
+    <path d="M 60.6,450.0 L 398.3,398.3 L 450.0,450.0 Z" fill="#000"/>
+    <path d="M 60.6,450.0 L 398.3,501.7 L 450.0,450.0 Z" fill="none"/>
+    <path d="M 274.8,274.8 L 450.0,398.1 L 450.0,450.0 Z" fill="#000"/>
+    <path d="M 274.8,274.8 L 398.1,450.0 L 450.0,450.0 Z" fill="none"/>
+    </g>
+  <circle cx="450" cy="450" r="26" fill="#fff" stroke-width="16"/>
+</g>
+</svg>

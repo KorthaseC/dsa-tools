@@ -1,0 +1,156 @@
+<section class="route-panel" aria-labelledby="route-title">
+  <div class="route-panel__head">
+    <h2 id="route-title" class="section-label mb-0">Reiseroute</h2>
+    <div class="flex gap-1">
+      <p-button icon="pi pi-sort-alt" [text]="true" [rounded]="true" size="small" ariaLabel="Route umkehren" (onClick)="route.reverse()" />
+      <p-button icon="pi pi-times" [text]="true" [rounded]="true" size="small" ariaLabel="Route leeren" (onClick)="route.clear()" />
+    </div>
+  </div>
+
+  <ol class="route-waypoints">
+    <li class="route-waypoint">
+      <span class="route-badge route-badge--start" aria-hidden="true">A</span>
+      @if (route.start(); as start) {
+        <button type="button" class="route-waypoint__name" (click)="show(start)">{{ start.name }}</button>
+        <p-button icon="pi pi-minus-circle" [text]="true" [rounded]="true" size="small" ariaLabel="Start entfernen" (onClick)="route.removeStart()" />
+      } @else {
+        <app-place-search class="flex-1" placeholder="Start wählen …" ariaLabel="Startort" [clearOnSelect]="true" (picked)="route.setStart($event.id)" />
+      }
+    </li>
+
+    @for (stop of route.stops(); track $index; let i = $index, first = $first, last = $last) {
+      <li class="route-waypoint">
+        <span class="route-badge" aria-hidden="true">{{ i + 1 }}</span>
+        <button type="button" class="route-waypoint__name" (click)="show(stop)">{{ stop.name }}</button>
+        <p-button icon="pi pi-arrow-up" [text]="true" [rounded]="true" size="small" ariaLabel="Früher anreisen" [disabled]="first" (onClick)="route.moveStop(i, -1)" />
+        <p-button icon="pi pi-arrow-down" [text]="true" [rounded]="true" size="small" ariaLabel="Später anreisen" [disabled]="last" (onClick)="route.moveStop(i, 1)" />
+        <p-button icon="pi pi-minus-circle" [text]="true" [rounded]="true" size="small" ariaLabel="Zwischenstopp entfernen" (onClick)="route.removeStop(i)" />
+      </li>
+    }
+
+    <li class="route-waypoint">
+      <span class="route-badge route-badge--goal" aria-hidden="true">B</span>
+      @if (route.goal(); as goal) {
+        <button type="button" class="route-waypoint__name" (click)="show(goal)">{{ goal.name }}</button>
+        <p-button icon="pi pi-minus-circle" [text]="true" [rounded]="true" size="small" ariaLabel="Ziel entfernen" (onClick)="route.removeGoal()" />
+      } @else {
+        <app-place-search class="flex-1" placeholder="Ziel wählen …" ariaLabel="Zielort" [clearOnSelect]="true" (picked)="route.setGoal($event.id)" />
+      }
+    </li>
+  </ol>
+
+  @if (route.start() && route.goal()) {
+    <app-place-search placeholder="Zwischenstopp hinzufügen …" ariaLabel="Zwischenstopp hinzufügen" [clearOnSelect]="true" (picked)="route.add($event.id)" />
+  }
+  <p class="route-panel__hint">Tipp: Klicke einen Ort auf der Karte an und übernimm ihn als Start, Ziel oder Zwischenstopp.</p>
+
+  <h3 class="route-panel__subtitle">Reisemittel</h3>
+  <div class="route-travel">
+    @for (category of categories; track category) {
+      @let settings = route.settings()[category];
+      <div class="route-travel__row">
+        <label class="route-travel__toggle">
+          <p-checkbox
+            [ngModel]="settings.enabled"
+            (ngModelChange)="route.updateCategory(category, { enabled: $event })"
+            [binary]="true"
+            [inputId]="'travel-' + category"
+          />
+          <span>{{ categoryLabels[category] }}</span>
+        </label>
+        <p-select
+          [ngModel]="settings.modeId"
+          (ngModelChange)="setMode(category, $event)"
+          [options]="modesFor[category]"
+          optionLabel="label"
+          optionValue="id"
+          [disabled]="!settings.enabled"
+          appendTo="body"
+          [ariaLabel]="'Reisemittel ' + categoryLabels[category]"
+          class="route-travel__mode"
+        />
+        <p-inputnumber
+          [ngModel]="dailyHours(category)"
+          (ngModelChange)="setDailyHours(category, $event)"
+          [min]="1"
+          [max]="24"
+          [disabled]="!settings.enabled"
+          suffix=" Std./Tag"
+          [ariaLabel]="'Reisestunden pro Tag ' + categoryLabels[category]"
+          class="route-travel__hours"
+          inputStyleClass="w-full"
+        />
+      </div>
+    }
+  </div>
+
+  @if (failure(); as failure) {
+    <p-message severity="warn" class="block" icon="pi pi-exclamation-triangle">
+      Zwischen {{ failure.from }} und {{ failure.to }} gibt es mit den gewählten Reisemitteln keine Verbindung. Aktiviere Fluss- oder Seereise
+      oder wähle andere Orte.
+    </p-message>
+  }
+
+  @if (totals(); as totals) {
+    <div class="result-card route-summary" aria-live="polite">
+      <span class="result-label">Gesamte Reise</span>
+      <div class="route-summary__main">
+        <span class="route-summary__value">{{ format.miles(totals.miles) }}</span>
+        <span class="route-summary__value">≈ {{ totals.wholeDays }} {{ totals.wholeDays === 1 ? 'Tag' : 'Tage' }}</span>
+      </div>
+      <span class="result-value">{{ format.days(totals.days) }} · {{ format.hours(totals.hours) }} reine Reisezeit</span>
+      @if (totals.byCategory.length > 1) {
+        <ul class="route-summary__split">
+          @for (part of totals.byCategory; track part.category) {
+            <li>{{ categoryLabels[part.category] }} ({{ part.modeLabel }}): {{ format.miles(part.miles) }}, {{ format.days(part.days) }}</li>
+          }
+        </ul>
+      }
+    </div>
+
+    <h3 class="route-panel__subtitle">Etappen</h3>
+    @for (leg of legs(); track $index) {
+      <div class="route-leg">
+        @if (legs().length > 1) {
+          <div class="route-leg__head">
+            <strong>{{ leg.fromName }} → {{ leg.toName }}</strong>
+            <span>{{ format.miles(leg.miles) }} · {{ format.days(leg.days) }}</span>
+          </div>
+        }
+        <ol class="route-stages">
+          @for (stage of leg.stages; track $index) {
+            <li class="route-stage">
+              <span
+                class="route-stage__swatch"
+                [style.background]="wayStyles[stage.way].color"
+                [class.route-stage__swatch--dashed]="wayStyles[stage.way].dashArray"
+                aria-hidden="true"
+              ></span>
+              <div class="route-stage__body">
+                <div class="route-stage__title">{{ stage.fromName }} → {{ stage.toName }}</div>
+                <div class="route-stage__meta">{{ stage.wayLabel }} · {{ stage.modeLabel }}</div>
+                @if (stage.via.length) {
+                  <div class="route-stage__via">
+                    über {{ stage.via.slice(0, viaLimit).join(', ') }}
+                    @if (stage.via.length > viaLimit) {
+                      und {{ stage.via.length - viaLimit }} weitere
+                    }
+                  </div>
+                }
+              </div>
+              <div class="route-stage__numbers">
+                <span>{{ format.miles(stage.miles) }}</span>
+                <span>{{ format.days(stage.days) }}</span>
+              </div>
+            </li>
+          }
+        </ol>
+      </div>
+    }
+    <p class="route-panel__hint">
+      Reisetage = Reisezeit geteilt durch die Reisestunden pro Tag des jeweiligen Reisemittels. Straßenqualität und Strömung fließen als
+      Geschwindigkeitsfaktor ein (Reichsstraße ×1,1, sonstiger Weg ×0,8, stromaufwärts ×0,5). Rast, Wetter und Gelände abseits der Wege
+      sind nicht eingerechnet.
+    </p>
+  }
+</section>

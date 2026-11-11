@@ -1,0 +1,68 @@
+<div class="layer-panel" [class.layer-panel--open]="open()">
+  <p-button
+    icon="pi pi-clone"
+    [label]="open() ? 'Ebenen' : ''"
+    [rounded]="!open()"
+    severity="secondary"
+    size="small"
+    [ariaLabel]="open() ? 'Ebenen ausblenden' : 'Ebenen einblenden'"
+    [attr.aria-expanded]="open()"
+    (onClick)="open.set(!open())"
+  />
+
+  @if (open()) {
+    <div class="layer-panel__body">
+      <label class="layer-panel__row">
+        <p-checkbox [ngModel]="view.showPlaces()" (ngModelChange)="view.showPlaces.set($event)" [binary]="true" inputId="layer-places" />
+        <span>Ortsmarker</span>
+      </label>
+      <label class="layer-panel__row">
+        <p-checkbox [ngModel]="view.showWays()" (ngModelChange)="view.showWays.set($event)" [binary]="true" inputId="layer-ways" />
+        <span>Wegenetz</span>
+      </label>
+      @if (hasOverlay().terrainNames) {
+        <label class="layer-panel__row">
+          <p-checkbox [ngModel]="view.showTerrainNames()" (ngModelChange)="view.showTerrainNames.set($event)" [binary]="true" inputId="layer-terrain" />
+          <span>Geländenamen</span>
+        </label>
+      }
+      @if (hasOverlay().waterNames) {
+        <label class="layer-panel__row">
+          <p-checkbox [ngModel]="view.showWaterNames()" (ngModelChange)="view.showWaterNames.set($event)" [binary]="true" inputId="layer-water" />
+          <span>Gewässernamen</span>
+        </label>
+      }
+
+      @if (areaOptions().length > 1) {
+        <label class="layer-panel__label" for="layer-areas">
+          Grenzen
+          @if (overlayColor(); as color) {
+            <span class="layer-panel__swatch" [style.background]="color"></span>
+          }
+        </label>
+        <p-select
+          inputId="layer-areas"
+          [ngModel]="view.areaOverlay()"
+          (ngModelChange)="view.areaOverlay.set($event)"
+          [options]="areaOptions()"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+        />
+      }
+
+      @if (showEra()) {
+        <label class="layer-panel__label" for="layer-era">Stand</label>
+        <p-select
+          inputId="layer-era"
+          [ngModel]="view.era()"
+          (ngModelChange)="view.era.set($event)"
+          [options]="eraOptions()"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+        />
+      }
+    </div>
+  }
+</div>

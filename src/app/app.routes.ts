@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { APP_ROUTES } from './app.constants';
+import { ATLAS_EDITOR_ROUTES } from './atlas/editor/atlas-editor.routes';
 
 // All routes are lazy (loadComponent) so each feature — especially the character-creator, which imports
 // the large generated DSA catalog consts — lands in its own on-demand chunk and stays OUT of the initial
@@ -65,6 +66,12 @@ export const routes: Routes = [
     data: { title: 'tokenGeneratorTitle', description: 'token' },
   },
   {
+    path: APP_ROUTES.atlas.slice(1),
+    loadComponent: () => import('./atlas/atlas.component').then((m) => m.AtlasComponent),
+    // fullBleed: the map needs the whole content area (see AppComponent).
+    data: { title: 'atlasTitle', description: 'atlas', fullBleed: true },
+  },
+  {
     path: APP_ROUTES.character.slice(1),
     loadComponent: () => import('./character-creator/components/character-loader/character-loader.component').then((m) => m.CharacterLoaderComponent),
     data: { title: 'characterCreatorTitle', description: 'character' },
@@ -97,6 +104,8 @@ export const routes: Routes = [
     loadComponent: () => import('./impressum/impressum.component').then((m) => m.ImpressumComponent),
     data: { title: 'imprintTitle', description: 'imprint' },
   },
+  // Empty in production; the dev build adds the atlas dataset editor here.
+  ...ATLAS_EDITOR_ROUTES,
   // A real 404 page instead of redirecting unknown URLs to /overview, which made every typo look
   // like a valid "Übersicht" page (soft 404) to crawlers.
   {
