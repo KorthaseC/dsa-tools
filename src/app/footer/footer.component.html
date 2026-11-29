@@ -1,18 +1,23 @@
 <footer class="c-footer">
   <!-- Left: menu button (mobile only) + social icons (desktop only) -->
   <div class="c-left">
-    <p-button
+    <button
+      pButton
+      type="button"
       class="c-menu-btn"
-      icon="pi pi-bars"
-      [rounded]="true"
-      [text]="true"
       severity="secondary"
+      text
+      rounded
+      iconOnly
+      aria-label="Menü öffnen"
       pTooltip="Menü öffnen"
       tooltipPosition="top"
-      (onClick)="menu.toggle($event)"
-    />
+      (click)="menu.toggle($event)"
+    >
+      <i class="pi pi-bars"></i>
+    </button>
 
-    <!-- Real anchors with href, not (click) handlers on p-button: only these are crawlable, and
+    <!-- Real anchors with href, not (click) handlers on buttons: only these are crawlable, and
          only these support middle-click / "open in new tab". -->
     <div class="c-social">
       <a

@@ -59,12 +59,15 @@
 
       <div class="flex align-items-center gap-3">
         <div class="w-full md:w-auto">
-          <p-button
-            label="Formular senden"
-            (onClick)="onSubmit()"
+          <button
+            pButton
+            type="button"
+            class="w-full"
             [disabled]="!bugReportForm.valid || fileTooLarge || submissionCount >= maxSubmissions || isLoading"
-            styleClass="w-full"
-          />
+            (click)="onSubmit()"
+          >
+            Formular senden
+          </button>
         </div>
         @if (isLoading) {
           <p-progress-spinner class="c-spinner" />

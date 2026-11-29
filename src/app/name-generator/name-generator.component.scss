@@ -27,12 +27,6 @@
   padding: 1rem;
 }
 
-// Button fills its flex container
-::ng-deep .p-button.flex-1 {
-  flex: 1;
-  width: 100%;
-}
-
 // Radio button labels inside tab panels
 ::ng-deep p-tabs .p-tabpanels label {
   color: #2a1a08;

@@ -1,14 +1,20 @@
 <div class="layer-panel" [class.layer-panel--open]="open()">
-  <p-button
-    icon="pi pi-clone"
-    [label]="open() ? 'Ebenen' : ''"
-    [rounded]="!open()"
+  <button
+    pButton
+    type="button"
     severity="secondary"
     size="small"
-    [ariaLabel]="open() ? 'Ebenen ausblenden' : 'Ebenen einblenden'"
+    [rounded]="!open()"
+    [iconOnly]="!open()"
+    [attr.aria-label]="open() ? 'Ebenen ausblenden' : 'Ebenen einblenden'"
     [attr.aria-expanded]="open()"
-    (onClick)="open.set(!open())"
-  />
+    (click)="open.set(!open())"
+  >
+    <i class="pi pi-clone"></i>
+    @if (open()) {
+      Ebenen
+    }
+  </button>
 
   @if (open()) {
     <div class="layer-panel__body">

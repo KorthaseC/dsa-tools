@@ -5,7 +5,7 @@
     abgeleiteten Orts- und Wegenetz (Straßen, Flüsse, Seewege). Orte und Wege wurden automatisch aus der Karte gewonnen und können
     vereinzelt fehlen oder ungenau sein.
   </p>
-  <p-button label="Kartenpaket-Karte öffnen" icon="pi pi-map" (onClick)="useKartenpaket()" />
+  <button pButton type="button" (click)="useKartenpaket()"><i class="pi pi-map"></i> Kartenpaket-Karte öffnen</button>
   <p class="atlas-import__license">
     Karte: Kartenpaket Aventurien (DSA-Fanprojekt), mit freundlicher Genehmigung der Ulisses Spiele GmbH ·
     <a href="https://de.wiki-aventurica.de/wiki/Kartenpaket/Lizenz" target="_blank" rel="noopener">Lizenz</a>
@@ -48,8 +48,8 @@
       <i class="pi pi-map atlas-dropzone__icon" aria-hidden="true"></i>
       <p class="atlas-dropzone__title">Modulordner oder ZIP-Datei hierher ziehen</p>
       <div class="flex flex-wrap gap-2 justify-content-center">
-        <p-button label="Ordner wählen" icon="pi pi-folder-open" (onClick)="chooseFolder()" />
-        <p-button label="ZIP-Datei wählen" icon="pi pi-file" severity="secondary" (onClick)="chooseZip()" />
+        <button pButton type="button" (click)="chooseFolder()"><i class="pi pi-folder-open"></i> Ordner wählen</button>
+        <button pButton type="button" severity="secondary" (click)="chooseZip()"><i class="pi pi-file"></i> ZIP-Datei wählen</button>
       </div>
       <p class="atlas-dropzone__hint">Ein hier exportiertes Lite-Paket (.zip) funktioniert genauso – ganz ohne Wartezeit.</p>
     }

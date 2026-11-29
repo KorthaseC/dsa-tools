@@ -22,7 +22,7 @@
           <img src="assets/other/Coin.png" alt="Münze" class="upload-area__coin" />
           <p class="upload-area__hint mt-3">Klicke hier oder ziehe ein Bild hinein</p>
           <p class="upload-area__sub">Unterstützte Formate: JPG, PNG, WebP</p>
-          <p-button label="Bild auswählen" icon="pi pi-upload" styleClass="mt-3" (onClick)="chooseFile()" />
+          <button pButton type="button" class="mt-3" (click)="chooseFile()"><i class="pi pi-upload"></i> Bild auswählen</button>
         </div>
       </ng-template>
     </p-fileupload>
@@ -52,7 +52,7 @@
                   <input type="range" min="0" max="100" step="0.5" [value]="pictureSlider" (input)="setPictureSlider($any($event.target).valueAsNumber)" />
                   <span class="option__value">{{ picturePercent }} %</span>
                 </label>
-                <p-button label="In die Münze einpassen" icon="pi pi-bullseye" [text]="true" size="small" (onClick)="fitPicture()" />
+                <button pButton type="button" text size="small" (click)="fitPicture()"><i class="pi pi-bullseye"></i> In die Münze einpassen</button>
               }
               @case ('break') {
                 <label class="option" title="Wie stark der Ring an seinen Bruchstellen zersplittert und wie weit die Stücke fliegen">
@@ -60,7 +60,7 @@
                   <input type="range" min="0" max="100" [value]="style.shatter * 100" (input)="setShatter($any($event.target).valueAsNumber)" />
                   <span class="option__value">{{ style.shatter ? (style.shatter * 100).toFixed(0) + ' %' : 'aus' }}</span>
                 </label>
-                <p-button label="Andere Bruchform" icon="pi pi-refresh" [text]="true" size="small" (onClick)="rerollDamage()" />
+                <button pButton type="button" text size="small" (click)="rerollDamage()"><i class="pi pi-refresh"></i> Andere Bruchform</button>
               }
               @default {
                 @if (tool === 'mask') {
@@ -104,21 +104,25 @@
                   <label class="option" title="Ab »Verwundet« kommen von selbst Spritzer am Ring dazu, mit jeder Stufe mehr">
                     <input type="checkbox" [(ngModel)]="style.blood" (ngModelChange)="changed()" /> Zusätzlich von selbst bei Verletzung
                   </label>
-                  <p-button label="Alles Blut entfernen" icon="pi pi-eraser" [text]="true" size="small" (onClick)="clearBlood()" />
+                  <button pButton type="button" text size="small" (click)="clearBlood()"><i class="pi pi-eraser"></i> Alles Blut entfernen</button>
                 } @else {
-                  <p-button
-                    [label]="tool === 'particles' ? 'Bereich löschen' : 'Zurück zur Automatik'"
-                    [title]="tool === 'particles' ? '' : 'Verwirft alles, was du an der Maske gemalt hast'"
-                    icon="pi pi-eraser"
-                    [text]="true"
+                  <button
+                    pButton
+                    type="button"
+                    text
                     size="small"
-                    (onClick)="resetCorrections()"
-                  />
+                    [title]="tool === 'particles' ? '' : 'Verwirft alles, was du an der Maske gemalt hast'"
+                    (click)="resetCorrections()"
+                  >
+                    <i class="pi pi-eraser"></i> {{ tool === 'particles' ? 'Bereich löschen' : 'Zurück zur Automatik' }}
+                  </button>
                 }
               }
             }
             @if (tool !== 'view') {
-              <p-button class="ml-auto" label="Fertig" icon="pi pi-check" size="small" title="Zurück zu »Ansehen« (Esc)" (onClick)="setTool('view')" />
+              <button pButton type="button" class="ml-auto" size="small" title="Zurück zu »Ansehen« (Esc)" (click)="setTool('view')">
+                <i class="pi pi-check"></i> Fertig
+              </button>
             }
           </div>
         </div>
@@ -150,8 +154,8 @@
 
         <!-- Status bar: history and view -->
         <div class="flex flex-wrap align-items-center gap-2 flex-order-2 md:flex-order-0">
-          <p-button label="Rückgängig" icon="pi pi-undo" [text]="true" size="small" title="Strg+Z" [disabled]="!canUndo" (onClick)="undo()" />
-          <p-button label="Wiederholen" icon="pi pi-replay" [text]="true" size="small" title="Strg+Y" [disabled]="!canRedo" (onClick)="redo()" />
+          <button pButton type="button" text size="small" title="Strg+Z" [disabled]="!canUndo" (click)="undo()"><i class="pi pi-undo"></i> Rückgängig</button>
+          <button pButton type="button" text size="small" title="Strg+Y" [disabled]="!canRedo" (click)="redo()"><i class="pi pi-replay"></i> Wiederholen</button>
           <span class="shortcuts ml-auto mouse-only" title="Die Ansicht lässt sich in jedem Werkzeug zoomen und verschieben">
             {{ tool === 'move' ? 'Strg + Mausrad' : 'Mausrad' }} zoomt · rechte Maustaste zieht
           </span>
@@ -159,17 +163,12 @@
             {{ tool === 'move' ? 'Zwei Finger ändern die Bildgröße' : 'Zwei Finger zoomen und verschieben die Ansicht' }}
           </span>
           <span class="flex align-items-center gap-1">
-            <p-button
-              icon="pi pi-search-minus"
-              [text]="true"
-              size="small"
-              ariaLabel="Ansicht verkleinern"
-              [disabled]="view.scale <= 1"
-              (onClick)="zoomView(0.8)"
-            />
+            <button pButton type="button" text size="small" iconOnly aria-label="Ansicht verkleinern" [disabled]="view.scale <= 1" (click)="zoomView(0.8)">
+              <i class="pi pi-search-minus"></i>
+            </button>
             <span class="option__value" title="Vergrößerung der Ansicht">{{ (view.scale * 100).toFixed(0) }} %</span>
-            <p-button icon="pi pi-search-plus" [text]="true" size="small" ariaLabel="Ansicht vergrößern" (onClick)="zoomView(1.25)" />
-            <p-button label="Einpassen" icon="pi pi-expand" [text]="true" size="small" [disabled]="view.scale === 1" (onClick)="fitView()" />
+            <button pButton type="button" text size="small" iconOnly aria-label="Ansicht vergrößern" (click)="zoomView(1.25)"><i class="pi pi-search-plus"></i></button>
+            <button pButton type="button" text size="small" [disabled]="view.scale === 1" (click)="fitView()"><i class="pi pi-expand"></i> Einpassen</button>
           </span>
         </div>
 
@@ -203,14 +202,9 @@
           <summary class="result-label">1 · Figur</summary>
           <div class="flex flex-column gap-2 mt-2">
             @if (!hasFigure) {
-              <p-button
-                label="Figur freistellen"
-                icon="pi pi-sparkles"
-                styleClass="w-full"
-                [loading]="isCutoutRunning"
-                [disabled]="isCutoutRunning"
-                (onClick)="removeBackground()"
-              />
+              <button pButton type="button" class="w-full" [disabled]="isCutoutRunning" (click)="removeBackground()">
+                <i [class]="isCutoutRunning ? 'pi pi-spin pi-spinner' : 'pi pi-sparkles'"></i> Figur freistellen
+              </button>
               @if (isCutoutRunning) {
                 <p class="panel__note">{{ cutoutProgressLabel }}</p>
                 <p-progressbar
@@ -244,15 +238,10 @@
                 }
               </div>
               <div class="panel__line">
-                <p-button label="Bild platzieren" icon="pi pi-arrows-alt" [text]="true" size="small" (onClick)="setTool('move')" />
-                <p-button
-                  label="Maske bearbeiten"
-                  icon="pi pi-pencil"
-                  [text]="true"
-                  size="small"
-                  title="Selbst festlegen, was aus der Münze herausragt"
-                  (onClick)="setTool('mask')"
-                />
+                <button pButton type="button" text size="small" (click)="setTool('move')"><i class="pi pi-arrows-alt"></i> Bild platzieren</button>
+                <button pButton type="button" text size="small" title="Selbst festlegen, was aus der Münze herausragt" (click)="setTool('mask')">
+                  <i class="pi pi-pencil"></i> Maske bearbeiten
+                </button>
               </div>
             }
             <div class="panel__line">
@@ -282,8 +271,8 @@
               <span class="option__value">{{ style.shatter ? (style.shatter * 100).toFixed(0) + ' %' : 'aus' }}</span>
             </label>
             <div class="panel__line">
-              <p-button label="Bruchstelle setzen" icon="pi pi-bolt" [text]="true" size="small" (onClick)="setTool('break')" />
-              <p-button label="Andere Bruchform" icon="pi pi-refresh" [text]="true" size="small" (onClick)="rerollDamage()" />
+              <button pButton type="button" text size="small" (click)="setTool('break')"><i class="pi pi-bolt"></i> Bruchstelle setzen</button>
+              <button pButton type="button" text size="small" (click)="rerollDamage()"><i class="pi pi-refresh"></i> Andere Bruchform</button>
             </div>
             <label class="panel__field">
               Verletzungsstufe
@@ -293,7 +282,7 @@
               <label class="panel__switch" title="Ab »Verwundet« kommen von selbst Spritzer am Ring dazu">
                 <p-toggleswitch [(ngModel)]="style.blood" (ngModelChange)="changed()" /> Blut bei Verletzung
               </label>
-              <p-button label="Blut platzieren" icon="pi pi-circle-fill" [text]="true" size="small" (onClick)="setTool('blood')" />
+              <button pButton type="button" text size="small" (click)="setTool('blood')"><i class="pi pi-circle-fill"></i> Blut platzieren</button>
             </div>
           </div>
         </details>
@@ -332,23 +321,31 @@
                       [ngModel]="themeColor(entry)"
                       (ngModelChange)="entry.color = $event; changed()"
                     />
-                    <p-button
-                      icon="pi pi-refresh"
-                      [text]="true"
+                    <button
+                      pButton
+                      type="button"
+                      text
                       size="small"
+                      iconOnly
                       title="Andere Verteilung würfeln"
-                      ariaLabel="Andere Verteilung würfeln"
-                      (onClick)="entry.seed = entry.seed + 7; changed()"
-                    />
-                    <p-button
-                      icon="pi pi-trash"
-                      [text]="true"
-                      size="small"
+                      aria-label="Andere Verteilung würfeln"
+                      (click)="entry.seed = entry.seed + 7; changed()"
+                    >
+                      <i class="pi pi-refresh"></i>
+                    </button>
+                    <button
+                      pButton
+                      type="button"
                       severity="danger"
+                      text
+                      size="small"
+                      iconOnly
                       title="Effekt entfernen"
-                      ariaLabel="Effekt entfernen"
-                      (onClick)="removeParticles(entry)"
-                    />
+                      aria-label="Effekt entfernen"
+                      (click)="removeParticles(entry)"
+                    >
+                      <i class="pi pi-trash"></i>
+                    </button>
                   </span>
                 </div>
                 <label class="option particles__wide" title="Zeigt den Effekt nur im Bild innerhalb des Rings, nie auf dem Ring oder außerhalb der Münze">
@@ -357,20 +354,16 @@
               </div>
             }
             <div class="panel__line">
-              <p-button label="Effekt hinzufügen" icon="pi pi-plus" [text]="true" size="small" (onClick)="addParticles()" />
+              <button pButton type="button" text size="small" (click)="addParticles()"><i class="pi pi-plus"></i> Effekt hinzufügen</button>
               @if (style.particles.length) {
-                <p-button label="Bereich malen" icon="pi pi-sparkles" [text]="true" size="small" (onClick)="setTool('particles')" />
+                <button pButton type="button" text size="small" (click)="setTool('particles')"><i class="pi pi-sparkles"></i> Bereich malen</button>
               }
             </div>
             @if (style.particles.length) {
               <div class="panel__line">
-                <p-button
-                  [label]="animate ? 'Anhalten' : 'Abspielen'"
-                  [icon]="animate ? 'pi pi-pause' : 'pi pi-play'"
-                  [text]="true"
-                  size="small"
-                  (onClick)="toggleAnimation()"
-                />
+                <button pButton type="button" text size="small" (click)="toggleAnimation()">
+                  <i [class]="animate ? 'pi pi-pause' : 'pi pi-play'"></i> {{ animate ? 'Anhalten' : 'Abspielen' }}
+                </button>
                 <label class="option flex-1" title="Welchen Augenblick der Bewegung der fertige Token zeigt">
                   Augenblick
                   <input type="range" min="0" [max]="loopLength" step="0.05" [disabled]="animate" [(ngModel)]="style.moment" (ngModelChange)="changed()" />

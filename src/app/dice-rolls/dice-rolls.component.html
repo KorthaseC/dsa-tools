@@ -55,7 +55,9 @@
         <button
           pButton
           type="button"
-          class="p-button-rounded p-button-outlined die-btn"
+          rounded
+          outlined
+          class="die-btn"
           [pTooltip]="isSelectMulti ? die.toUpperCase() + ' (Rechtsklick zum Entfernen)' : die.toUpperCase()"
           tooltipPosition="bottom"
           (click)="rollDice('1' + die)"
@@ -72,7 +74,8 @@
         <button
           pButton
           type="button"
-          class="p-button-rounded die-btn die-btn--roll"
+          rounded
+          class="die-btn die-btn--roll"
           pTooltip="Alle würfeln"
           tooltipPosition="bottom"
           (click)="rollAllDice()"
@@ -84,7 +87,9 @@
       <button
         pButton
         type="button"
-        class="p-button-rounded p-button-outlined die-btn die-btn--clear"
+        rounded
+        outlined
+        class="die-btn die-btn--clear"
         pTooltip="Würfel löschen"
         tooltipPosition="bottom"
         (click)="deleteDice()"

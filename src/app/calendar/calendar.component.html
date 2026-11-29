@@ -46,12 +46,7 @@
 
   <div class="flex justify-content-end mb-4">
     <div class="w-full md:w-auto">
-      <p-button
-        label="Berechne"
-        (onClick)="calcCalendar()"
-        [disabled]="!isFormValid()"
-        styleClass="w-full"
-      />
+      <button pButton type="button" class="w-full" [disabled]="!isFormValid()" (click)="calcCalendar()">Berechne</button>
     </div>
   </div>
 

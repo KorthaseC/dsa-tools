@@ -104,7 +104,9 @@ app-atlas-map {
 }
 
 // Waypoint badges; same look as .route-badge in the route panel.
-.atlas-route-badge {
+// Doubled class: leaflet.css (`.leaflet-marker-icon { display: block }`) may load after this file
+// and would win a tie, which drops the flex centring and pushes the letter off-centre.
+.leaflet-marker-icon.atlas-route-badge {
   display: flex;
   align-items: center;
   justify-content: center;

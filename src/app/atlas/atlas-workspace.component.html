@@ -10,10 +10,10 @@
 
     <app-place-details>
       @if (view.selectedPlace(); as place) {
-        <p-button label="Start" icon="pi pi-flag" size="small" (onClick)="route.setStart(place.id)" />
-        <p-button label="Ziel" icon="pi pi-flag-fill" size="small" (onClick)="route.setGoal(place.id)" />
+        <button pButton type="button" size="small" (click)="route.setStart(place.id)"><i class="pi pi-flag"></i> Start</button>
+        <button pButton type="button" size="small" (click)="route.setGoal(place.id)"><i class="pi pi-flag-fill"></i> Ziel</button>
         @if (route.start() && route.goal()) {
-          <p-button label="Stopp" icon="pi pi-plus" size="small" severity="secondary" (onClick)="route.add(place.id)" />
+          <button pButton type="button" severity="secondary" size="small" (click)="route.add(place.id)"><i class="pi pi-plus"></i> Stopp</button>
         }
       }
     </app-place-details>

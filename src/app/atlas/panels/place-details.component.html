@@ -5,7 +5,7 @@
         <h3 class="detail-card__name">{{ place.name }}</h3>
         <span class="result-label">{{ typeLabel() }}</span>
       </div>
-      <p-button icon="pi pi-times" [text]="true" [rounded]="true" size="small" ariaLabel="Auswahl aufheben" (onClick)="view.select(null)" />
+      <button pButton type="button" text rounded size="small" iconOnly aria-label="Auswahl aufheben" (click)="view.select(null)"><i class="pi pi-times"></i></button>
     </header>
 
     <dl class="detail-card__facts">
@@ -27,7 +27,7 @@
 
     <div class="detail-card__actions">
       <ng-content />
-      <p-button label="Zeigen" icon="pi pi-map-marker" severity="secondary" size="small" (onClick)="focus()" />
+      <button pButton type="button" severity="secondary" size="small" (click)="focus()"><i class="pi pi-map-marker"></i> Zeigen</button>
       @if (wikiUrl(); as url) {
         <a [href]="url" target="_blank" rel="noopener" class="detail-card__wiki">
           <i class="pi pi-external-link" aria-hidden="true"></i> Wiki Aventurica

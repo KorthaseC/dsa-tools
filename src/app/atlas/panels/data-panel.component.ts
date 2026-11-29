@@ -19,7 +19,7 @@ import { AtlasImportService } from '../import/atlas-import.service';
           {{ meta.sourceVersion }} · {{ meta.placeCount.toLocaleString('de-DE') }} Orte · automatisch aus der Karte abgeleitet
         </p>
       }
-      <p-button label="Zum eigenen Import wechseln" icon="pi pi-folder-open" severity="secondary" size="small" (onClick)="atlas.useImport()" />
+      <button pButton type="button" severity="secondary" size="small" (click)="atlas.useImport()"><i class="pi pi-folder-open"></i> Zum eigenen Import wechseln</button>
       <p class="data-panel__note">
         Mit deinem importierten Modul „DSA 5 Atlas“ nutzt der Planer die Karte von Steffen Brand und das vollständige Wegenetz.
       </p>
@@ -39,17 +39,12 @@ import { AtlasImportService } from '../import/atlas-import.service';
       @if (importer.error(); as error) {
         <p-message severity="error" class="block mb-2">{{ error }}</p-message>
       }
-      <div class="flex flex-column gap-2">
-        <p-button
-          label="Optimiertes Datenpaket (.zip) exportieren"
-          icon="pi pi-download"
-          severity="secondary"
-          size="small"
-          [loading]="importer.job() === 'export'"
-          (onClick)="importer.exportLite()"
-        />
-        <p-button label="Kartenpaket-Karte nutzen" icon="pi pi-map" severity="secondary" [text]="true" size="small" (onClick)="atlas.useKartenpaket()" />
-        <p-button label="Daten entfernen" icon="pi pi-trash" severity="danger" [text]="true" size="small" (onClick)="confirmDelete($event)" />
+      <div class="flex flex-column align-items-start gap-2">
+        <button pButton type="button" severity="secondary" size="small" [disabled]="importer.job() === 'export'" (click)="importer.exportLite()">
+          <i [class]="importer.job() === 'export' ? 'pi pi-spin pi-spinner' : 'pi pi-download'"></i> Optimiertes Datenpaket (.zip) exportieren
+        </button>
+        <button pButton type="button" severity="secondary" text size="small" (click)="atlas.useKartenpaket()"><i class="pi pi-map"></i> Kartenpaket-Karte nutzen</button>
+        <button pButton type="button" severity="danger" text size="small" (click)="confirmDelete($event)"><i class="pi pi-trash"></i> Daten entfernen</button>
       </div>
       <p class="data-panel__note">
         Das Lite-Paket enthält nur Karte und Daten in aufbereiteter Form und lässt sich auf anderen Geräten (auch Tablets) ohne Wartezeit importieren.

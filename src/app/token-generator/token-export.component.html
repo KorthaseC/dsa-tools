@@ -7,9 +7,9 @@
       </ng-template>
     </p-selectbutton>
   </span>
-  <p-button label="Anderes Bild" icon="pi pi-image" severity="secondary" size="small" (onClick)="changePicture.emit()" />
+  <button pButton type="button" severity="secondary" size="small" (click)="changePicture.emit()"><i class="pi pi-image"></i> Anderes Bild</button>
 </div>
-<p-button label="Token erstellen" icon="pi pi-download" styleClass="w-full" (onClick)="generate()" />
+<button pButton type="button" class="w-full" (click)="generate()"><i class="pi pi-download"></i> Token erstellen</button>
 
 <!-- The finished token appears right here, so nothing has to be searched for further down the page -->
 @if (generated(); as token) {
@@ -28,53 +28,51 @@
       />
       <span>.{{ token.format }}</span>
       @if (!editingName()) {
-        <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" size="small" ariaLabel="Dateiname bearbeiten" (onClick)="editingName.set(true)" />
+        <button pButton type="button" text rounded size="small" iconOnly aria-label="Dateiname bearbeiten" (click)="editingName.set(true)">
+          <i class="pi pi-pencil"></i>
+        </button>
       } @else {
-        <p-button icon="pi pi-check" [text]="true" [rounded]="true" size="small" severity="success" ariaLabel="Bestätigen" (onClick)="confirmName()" />
+        <button pButton type="button" severity="success" text rounded size="small" iconOnly aria-label="Bestätigen" (click)="confirmName()">
+          <i class="pi pi-check"></i>
+        </button>
       }
     </div>
     <div class="flex flex-wrap gap-2 justify-content-center">
-      <a [href]="token.url" [download]="fileName() + '.' + token.format" class="no-underline">
-        <p-button label="Herunterladen" icon="pi pi-download" [severity]="foundry.canSaveFiles() ? 'secondary' : undefined" />
+      <a pButton [href]="token.url" [download]="fileName() + '.' + token.format" class="no-underline" [severity]="foundry.canSaveFiles() ? 'secondary' : undefined">
+        <i class="pi pi-download"></i> Herunterladen
       </a>
       @if (foundry.canSaveFiles()) {
-        <p-button label="In Foundry speichern" icon="pi pi-cloud-upload" [loading]="foundrySaving()" (onClick)="saveToFoundry()" />
+        <button pButton type="button" [disabled]="foundrySaving()" (click)="saveToFoundry()">
+          <i [class]="foundrySaving() ? 'pi pi-spin pi-spinner' : 'pi pi-cloud-upload'"></i> In Foundry speichern
+        </button>
       }
     </div>
   </div>
 }
 
 <div class="flex flex-wrap align-items-center justify-content-between gap-2">
-  <p-button
-    label="Alle 6 Verletzungsstufen (ZIP)"
-    icon="pi pi-images"
-    [text]="true"
-    size="small"
-    title="Sechs Bilder von unverletzt bis tot, zum Wechseln im Spiel"
-    [loading]="exporting()"
-    (onClick)="downloadStages()"
-  />
+  <button pButton type="button" text size="small" title="Sechs Bilder von unverletzt bis tot, zum Wechseln im Spiel" [disabled]="exporting()" (click)="downloadStages()">
+    <i [class]="exporting() ? 'pi pi-spin pi-spinner' : 'pi pi-images'"></i> Alle 6 Verletzungsstufen (ZIP)
+  </button>
   @if (canRecord && scene().style.particles.length) {
-    <p-button
-      label="Animation (WebM)"
-      icon="pi pi-video"
-      [text]="true"
+    <button
+      pButton
+      type="button"
+      text
       size="small"
       title="Bewegte Partikel als Video mit Transparenz, z. B. für Foundry. Die Aufnahme dauert 4 Sekunden."
-      [loading]="exporting()"
-      (onClick)="downloadAnimation()"
-    />
+      [disabled]="exporting()"
+      (click)="downloadAnimation()"
+    >
+      <i [class]="exporting() ? 'pi pi-spin pi-spinner' : 'pi pi-video'"></i> Animation (WebM)
+    </button>
   }
 </div>
 @if (foundry.canSaveFiles()) {
-  <p-button
-    label="Alle 6 Stufen in Foundry speichern"
-    icon="pi pi-cloud-upload"
-    [text]="true"
-    size="small"
-    [loading]="foundrySaving()"
-    (onClick)="saveStagesToFoundry()"
-  />
+  <!-- align-self-start: without it the button would stretch across the column -->
+  <button pButton type="button" class="align-self-start" text size="small" [disabled]="foundrySaving()" (click)="saveStagesToFoundry()">
+    <i [class]="foundrySaving() ? 'pi pi-spin pi-spinner' : 'pi pi-cloud-upload'"></i> Alle 6 Stufen in Foundry speichern
+  </button>
 }
 @if (foundryStatus(); as status) {
   <p class="foundry-status" [class.foundry-status--error]="status.kind === 'error'" role="status">

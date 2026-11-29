@@ -214,12 +214,7 @@
   <!-- Action button -->
   <div class="flex justify-content-end mb-4">
     <div class="w-full md:w-auto">
-      <p-button
-        label="Ermittle Herstellungspreis"
-        (onClick)="calculateCraftedPrice()"
-        [disabled]="!smithForm.valid"
-        styleClass="w-full"
-      />
+      <button pButton type="button" class="w-full" [disabled]="!smithForm.valid" (click)="calculateCraftedPrice()">Ermittle Herstellungspreis</button>
     </div>
   </div>
 

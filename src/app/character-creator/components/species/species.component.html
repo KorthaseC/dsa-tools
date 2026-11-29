@@ -46,13 +46,7 @@
   <div class="result-card c-species-detail">
     <div class="c-species-detail-header">
       <h2 class="c-species-detail-title">{{ selectedSpecies().label }}</h2>
-      <p-button
-        label="Andere Spezies wählen"
-        icon="pi pi-arrow-left"
-        severity="secondary"
-        [text]="true"
-        (onClick)="backToCards()"
-      />
+      <button pButton type="button" severity="secondary" text (click)="backToCards()"><i class="pi pi-arrow-left"></i> Andere Spezies wählen</button>
     </div>
 
     <div class="c-species-summary">

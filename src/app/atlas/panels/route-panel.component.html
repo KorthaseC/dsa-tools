@@ -2,8 +2,8 @@
   <div class="route-panel__head">
     <h2 id="route-title" class="section-label mb-0">Reiseroute</h2>
     <div class="flex gap-1">
-      <p-button icon="pi pi-sort-alt" [text]="true" [rounded]="true" size="small" ariaLabel="Route umkehren" (onClick)="route.reverse()" />
-      <p-button icon="pi pi-times" [text]="true" [rounded]="true" size="small" ariaLabel="Route leeren" (onClick)="route.clear()" />
+      <button pButton type="button" text rounded size="small" iconOnly aria-label="Route umkehren" (click)="route.reverse()"><i class="pi pi-sort-alt"></i></button>
+      <button pButton type="button" text rounded size="small" iconOnly aria-label="Route leeren" (click)="route.clear()"><i class="pi pi-times"></i></button>
     </div>
   </div>
 
@@ -12,7 +12,7 @@
       <span class="route-badge route-badge--start" aria-hidden="true">A</span>
       @if (route.start(); as start) {
         <button type="button" class="route-waypoint__name" (click)="show(start)">{{ start.name }}</button>
-        <p-button icon="pi pi-minus-circle" [text]="true" [rounded]="true" size="small" ariaLabel="Start entfernen" (onClick)="route.removeStart()" />
+        <button pButton type="button" text rounded size="small" iconOnly aria-label="Start entfernen" (click)="route.removeStart()"><i class="pi pi-minus-circle"></i></button>
       } @else {
         <app-place-search class="flex-1" placeholder="Start wählen …" ariaLabel="Startort" [clearOnSelect]="true" (picked)="route.setStart($event.id)" />
       }
@@ -22,9 +22,9 @@
       <li class="route-waypoint">
         <span class="route-badge" aria-hidden="true">{{ i + 1 }}</span>
         <button type="button" class="route-waypoint__name" (click)="show(stop)">{{ stop.name }}</button>
-        <p-button icon="pi pi-arrow-up" [text]="true" [rounded]="true" size="small" ariaLabel="Früher anreisen" [disabled]="first" (onClick)="route.moveStop(i, -1)" />
-        <p-button icon="pi pi-arrow-down" [text]="true" [rounded]="true" size="small" ariaLabel="Später anreisen" [disabled]="last" (onClick)="route.moveStop(i, 1)" />
-        <p-button icon="pi pi-minus-circle" [text]="true" [rounded]="true" size="small" ariaLabel="Zwischenstopp entfernen" (onClick)="route.removeStop(i)" />
+        <button pButton type="button" text rounded size="small" iconOnly aria-label="Früher anreisen" [disabled]="first" (click)="route.moveStop(i, -1)"><i class="pi pi-arrow-up"></i></button>
+        <button pButton type="button" text rounded size="small" iconOnly aria-label="Später anreisen" [disabled]="last" (click)="route.moveStop(i, 1)"><i class="pi pi-arrow-down"></i></button>
+        <button pButton type="button" text rounded size="small" iconOnly aria-label="Zwischenstopp entfernen" (click)="route.removeStop(i)"><i class="pi pi-minus-circle"></i></button>
       </li>
     }
 
@@ -32,7 +32,7 @@
       <span class="route-badge route-badge--goal" aria-hidden="true">B</span>
       @if (route.goal(); as goal) {
         <button type="button" class="route-waypoint__name" (click)="show(goal)">{{ goal.name }}</button>
-        <p-button icon="pi pi-minus-circle" [text]="true" [rounded]="true" size="small" ariaLabel="Ziel entfernen" (onClick)="route.removeGoal()" />
+        <button pButton type="button" text rounded size="small" iconOnly aria-label="Ziel entfernen" (click)="route.removeGoal()"><i class="pi pi-minus-circle"></i></button>
       } @else {
         <app-place-search class="flex-1" placeholder="Ziel wählen …" ariaLabel="Zielort" [clearOnSelect]="true" (picked)="route.setGoal($event.id)" />
       }

@@ -29,6 +29,12 @@ $hover-bg: rgba(200, 169, 110, 0.15);
   width: 100%;
 }
 
+// PrimeNG sizes small-button icons via `.p-button-icon`, a class only the removed `icon` input
+// rendered. Icons placed straight into a [pButton] would otherwise stay full size.
+.p-button-sm > .pi {
+  font-size: var(--p-button-sm-font-size);
+}
+
 // Allow long option labels to wrap in all select overlays
 .p-select-overlay {
   // PrimeNG sets min-width via JS to match the trigger; prevent content from
