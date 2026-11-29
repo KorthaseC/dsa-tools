@@ -50,6 +50,26 @@ canvas {
   height: 100%;
 }
 
+summary {
+  cursor: pointer;
+}
+
+// Hints that only make sense with a mouse and keyboard, or only on a touch screen. `!important`, so
+// they win over PrimeFlex display utilities; don't combine `.touch-only` with one, it reverts the display.
+.touch-only {
+  display: none !important;
+}
+
+@media (pointer: coarse) {
+  .touch-only {
+    display: revert !important;
+  }
+
+  .mouse-only {
+    display: none !important;
+  }
+}
+
 // Responsive sticky — applies position:sticky only on md breakpoint and above
 @media (min-width: 768px) {
   .sticky-md {

@@ -125,10 +125,10 @@ export const APP_FEATURES: AppFeature[] = [
   {
     route: APP_ROUTES.token,
     title: 'Token Generator',
-    overviewDescription: 'Tool zur Erstellung von Charakter-Token',
-    aboutDescription: 'Erstelle runde Charakter-Token für dein DSA-Abenteuer aus einem eigenen Bild.',
+    overviewDescription: 'Charakter-Token mit Pop-out-Effekt, Schaden und Partikeln',
+    aboutDescription: 'Erstelle Charakter-Token aus einem eigenen Bild - auf Wunsch ragt die Figur aus der Münze heraus, mit aufgebrochenem Ring und Effekten.',
     introText:
-      'Für Roll20, Foundry VTT oder andere digitale Spielrunden brauchst du runde Charakter-Token. Lade ein eigenes Bild hoch, rücke den Ausschnitt zurecht und lade den fertigen Token als PNG oder WebP herunter. Die Verarbeitung läuft komplett in deinem Browser - dein Bild verlässt deinen Rechner nicht.',
+      'Für Roll20, Foundry VTT oder andere digitale Spielrunden brauchst du Charakter-Token. Lade ein eigenes Bild hoch und platziere es in der Münze. Auf Wunsch wird die Figur freigestellt und ragt aus der Münze heraus; dazu kommen ein aufgebrochener Ring, Verletzungsstufen, Blut und Partikel. Den fertigen Token lädst du als PNG oder WebP herunter. Die Verarbeitung läuft komplett in deinem Browser - dein Bild verlässt deinen Rechner nicht.',
     icon: 'assets/icons/rur-und-gror.svg',
     iconAlt: 'Rur und Gror Symbol',
     surfaces: ['about', 'overview'],

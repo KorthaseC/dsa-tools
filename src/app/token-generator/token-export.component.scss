@@ -1,0 +1,47 @@
+// Sits inside a panel of the token generator and takes over its column layout.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+// No round clipping: a figure that breaks out of the coin reaches beyond the circle.
+.token-preview {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+}
+
+.filename-input {
+  width: 160px;
+  font-size: 0.875rem;
+  padding: 0.25rem 0.5rem;
+
+  // Read-only state renders as plain text with a thin outline, so the field
+  // reads as a label until the edit button is pressed.
+  &:disabled {
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    color: #5a3a10;
+    font-weight: 500;
+    cursor: default;
+    opacity: 1;
+  }
+}
+
+.foundry-status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #3f6b2a;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  i {
+    margin-right: 0.25rem;
+  }
+
+  &--error {
+    color: #8a2a1a;
+  }
+}

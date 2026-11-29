@@ -73,7 +73,7 @@ export const META_DESCRIPTIONS: Record<string, string> = {
   names: 'Aventurische Namen nach Kulturkreis generieren – für NSCs, Helden oder ganze Sippen in deiner DSA5-Runde.',
   smith: 'Preise, Waffen und Rüstungen beim Schmied berechnen – inklusive zufälliger Sonderfertigkeiten und Materialien.',
   books: 'Zufällige Bücher, Schriftrollen und Aufzeichnungen mit Titel und Inhalt für Bibliotheken und Fundstücke im Abenteuer.',
-  token: 'Eigenes Bild in einen runden Charakter-Token umwandeln – passend für Roll20, Foundry VTT oder digitale Spielrunden.',
+  token: 'Eigenes Bild in einen Charakter-Token umwandeln – mit Pop-out-Effekt, Schaden und Partikeln. Für Roll20, Foundry VTT und andere Spielrunden.',
   atlas: 'Reisen durch Aventurien planen: schnellste Route über Straßen, Flüsse und Seewege mit Meilen und Reisetagen für Fußgänger, Reiter und Schiffe.',
   character:
     'DSA5-Helden Schritt für Schritt erschaffen: Spezies, Kultur, Profession, Eigenschaften, Talente und Sonderfertigkeiten bis zur fertigen Heldenurkunde als PDF.',

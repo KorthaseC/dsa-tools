@@ -94,3 +94,43 @@ handle @kartenpaket {
 
 Check: `curl -sI https://dsa-tools.de/assets/atlas/kartenpaket/dataset.json | grep -i cache-control`
 must show `no-cache`.
+
+## Self-hosted AI models (token generator)
+
+"Figur freistellen" in the token generator runs BiRefNet lite in the browser. The models and the ONNX
+runtime come from our own server, so no third party (Hugging Face, jsDelivr) sees a visitor, which is
+what the privacy notice promises.
+
+- **ONNX runtime** (≈ 41 MB): the build copies it from `node_modules/onnxruntime-web/dist` to
+  `/assets/ort/` (`angular.json`), so every deploy brings it along. Nothing to do.
+- **Models** (≈ 340 MB): not part of the deploy, which replaces `dist/…/browser` completely. Put them
+  on the server once:
+
+  1. `node scripts/fetch-cutout-models.mjs ../dsa-tools-models` (any folder outside the repo). It loads
+     both models from fixed commits and checks every file against its SHA-256.
+  2. Copy the *content* of that folder to `/var/www/models/` on the server, e.g.
+     `rsync -av ../dsa-tools-models/ server:/var/www/models/`. It holds `birefnet-lite-webgpu-v1/`
+     (WebGPU, 115 MB) and `birefnet-lite-v1/` (CPU, 225 MB).
+  3. Caddy, live **and** dev, before `import angular_static`:
+
+     ```
+     handle_path /models/* {
+         root * /var/www/models
+         header Cache-Control "public, max-age=31536000, immutable"
+         file_server
+     }
+     ```
+
+  4. Check: `curl -sI https://dsa-tools.de/models/birefnet-lite-webgpu-v1/config.json` must answer `200`.
+
+- **Order:** upload the models and set up Caddy first, then deploy the app. Otherwise the background
+  removal fails on the site.
+- **A new model** gets a new folder (`…-v2`) and its entry in `CUTOUT_MODELS`
+  (`src/app/token-generator/token-cutout.types.ts`). The files are cached for good, so new content
+  under an old address would never reach a visitor.
+- **Locally:** `npm start` forwards `/models` to the live site (`proxy.models.mjs`). Without the live
+  site: fetch into `<dir>/models`, serve `<dir>` with any static server (port 8090, say) and run
+  `MODELS_ORIGIN=http://localhost:8090 npm start`.
+- **Licence:** both models are MIT, weights included (original: Peng Zheng,
+  github.com/ZhengPeng7/BiRefNet). The script puts `LICENSE.txt` and `SOURCE.txt` into every folder;
+  upload them too.

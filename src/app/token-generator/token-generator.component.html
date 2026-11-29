@@ -1,12 +1,14 @@
 <div class="token-container pb-5">
-  <app-page-intro />
+  <!-- Only while choosing a picture: in the editor every line of height counts (still prerendered for search engines) -->
+  @if (!imageLoaded) {
+    <app-page-intro />
+  }
   <!-- ── Upload phase ─────────────────────────────────────────────────── -->
   @if (!imageLoaded) {
     <p-fileupload
       #fileUpload
       mode="advanced"
       accept="image/*"
-      [maxFileSize]="10000000"
       [customUpload]="true"
       [auto]="true"
       [showUploadButton]="false"
@@ -16,7 +18,7 @@
     >
       <ng-template #header></ng-template>
       <ng-template #content>
-        <div class="upload-area__inner">
+        <div class="flex flex-column align-items-center">
           <img src="assets/other/Coin.png" alt="Münze" class="upload-area__coin" />
           <p class="upload-area__hint mt-3">Klicke hier oder ziehe ein Bild hinein</p>
           <p class="upload-area__sub">Unterstützte Formate: JPG, PNG, WebP</p>
@@ -24,88 +26,366 @@
         </div>
       </ng-template>
     </p-fileupload>
+    @if (uploadError) {
+      <p-message severity="error" styleClass="mt-3">Dieses Bild kann dein Browser nicht öffnen (z. B. HEIC). Speichere es als JPG oder PNG.</p-message>
+    }
   }
 
   <!-- ── Editor phase ──────────────────────────────────────────────────── -->
   @if (imageLoaded) {
-    <div class="editor-section">
-      <div class="canvas-wrapper">
-        <canvas #editorCanvas [width]="400" [height]="400" class="editor-canvas" aria-label="Token Editor"></canvas>
-      </div>
-
-      <p class="editor-hint mt-2">
-        <i class="pi pi-arrows-alt"></i> Ziehen zum Verschieben &nbsp;|&nbsp; <i class="pi pi-search-plus"></i> Scrollen / Pinch zum Zoomen
-      </p>
-
-      <div class="flex justify-content-center mt-3">
-        <p-selectbutton [(ngModel)]="downloadFormat" [options]="formatOptions" optionLabel="label" optionValue="value" />
-      </div>
-      <div class="flex flex-wrap gap-2 mt-2 justify-content-center">
-        <p-button label="Anderes Bild" icon="pi pi-refresh" severity="secondary" (onClick)="changeImage()" />
-        <p-button label="Token generieren" icon="pi pi-download" (onClick)="generateToken()" />
-      </div>
-    </div>
-  }
-
-  <!-- ── Result phase ──────────────────────────────────────────────────── -->
-  @if (downloadUrl) {
-    <div class="result-section mt-4">
-      <div class="result-card">
-        <div class="flex justify-content-between align-items-center mb-3">
-          <span class="result-label">Vorschau</span>
+    <div class="editor flex flex-wrap gap-4 justify-content-center align-items-start">
+      <!-- On a phone the options bar goes below the canvas, so the canvas does not jump when the tool changes -->
+      <div class="editor__main flex flex-column gap-2">
+        <!-- Options bar: says what the active tool does and holds its settings -->
+        <div class="options flex-order-1 md:flex-order-0">
+          <p class="options__help">
+            <strong>{{ activeTool.label }}:</strong> {{ activeTool.help }}
+          </p>
+          <div class="flex flex-wrap align-items-center gap-3">
+            @switch (tool) {
+              @case ('view') {
+                <span>Zum Bearbeiten wähle ein Werkzeug.<span class="mouse-only"> Mit <strong>Esc</strong> kommst du jederzeit hierher zurück.</span></span>
+              }
+              @case ('move') {
+                <label class="option">
+                  Bildgröße
+                  <input type="range" min="0" max="100" step="0.5" [value]="pictureSlider" (input)="setPictureSlider($any($event.target).valueAsNumber)" />
+                  <span class="option__value">{{ picturePercent }} %</span>
+                </label>
+                <p-button label="In die Münze einpassen" icon="pi pi-bullseye" [text]="true" size="small" (onClick)="fitPicture()" />
+              }
+              @case ('break') {
+                <label class="option" title="Wie stark der Ring an seinen Bruchstellen zersplittert und wie weit die Stücke fliegen">
+                  Zersplitterung
+                  <input type="range" min="0" max="100" [value]="style.shatter * 100" (input)="setShatter($any($event.target).valueAsNumber)" />
+                  <span class="option__value">{{ style.shatter ? (style.shatter * 100).toFixed(0) + ' %' : 'aus' }}</span>
+                </label>
+                <p-button label="Andere Bruchform" icon="pi pi-refresh" [text]="true" size="small" (onClick)="rerollDamage()" />
+              }
+              @default {
+                @if (tool === 'mask') {
+                  <p-selectbutton [options]="maskOptions" optionLabel="label" optionValue="value" [allowEmpty]="false" [(ngModel)]="maskMode" size="small" />
+                  <span class="w-full">{{ maskHint }}</span>
+                } @else if (tool === 'particles') {
+                  <p-selectbutton
+                    [options]="strokeOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    [allowEmpty]="false"
+                    [(ngModel)]="brushErase"
+                    size="small"
+                    title="Radieren nimmt Gemaltes wieder weg (auch mit gedrückter Alt-Taste)"
+                  />
+                }
+                <label class="option">
+                  Größe
+                  <input type="range" min="0" max="100" step="0.5" [value]="brushSlider" (input)="setBrushSize($any($event.target).valueAsNumber, true)" />
+                  <input
+                    type="number"
+                    class="option__number"
+                    aria-label="Pinselgröße"
+                    [min]="brushSizes.min"
+                    [max]="brushSizes.max"
+                    [value]="brushSize"
+                    (change)="setBrushSize($any($event.target).valueAsNumber)"
+                  />
+                </label>
+                @if (tool === 'mask') {
+                  @if (hasFigure && maskMode === 'front') {
+                    <label class="option" title="Grob malen genügt: nach vorne kommt nur, was zur erkannten Figur gehört">
+                      <input type="checkbox" [(ngModel)]="smartBrush" /> Nur auf der Figur
+                    </label>
+                  }
+                  <label class="option" title="Färbt ein, was zur Maske gehört, also vor dem Ring liegt">
+                    <input type="checkbox" [(ngModel)]="showTint" (ngModelChange)="scheduleDraw()" /> Maske einfärben
+                  </label>
+                }
+                @if (tool === 'blood') {
+                  <label class="option" title="Ab »Verwundet« kommen von selbst Spritzer am Ring dazu, mit jeder Stufe mehr">
+                    <input type="checkbox" [(ngModel)]="style.blood" (ngModelChange)="changed()" /> Zusätzlich von selbst bei Verletzung
+                  </label>
+                  <p-button label="Alles Blut entfernen" icon="pi pi-eraser" [text]="true" size="small" (onClick)="clearBlood()" />
+                } @else {
+                  <p-button
+                    [label]="tool === 'particles' ? 'Bereich löschen' : 'Zurück zur Automatik'"
+                    [title]="tool === 'particles' ? '' : 'Verwirft alles, was du an der Maske gemalt hast'"
+                    icon="pi pi-eraser"
+                    [text]="true"
+                    size="small"
+                    (onClick)="resetCorrections()"
+                  />
+                }
+              }
+            }
+            @if (tool !== 'view') {
+              <p-button class="ml-auto" label="Fertig" icon="pi pi-check" size="small" title="Zurück zu »Ansehen« (Esc)" (onClick)="setTool('view')" />
+            }
+          </div>
         </div>
-        <div class="flex flex-column align-items-center gap-3">
-          <img [src]="downloadUrl" alt="Token Vorschau" class="result-preview" />
 
-          <!-- Filename row -->
-          <div class="filename-row">
-            <input
-              pInputText
-              [(ngModel)]="downloadFileName"
-              [disabled]="!isEditingFileName"
-              class="filename-input"
-              (keydown.enter)="confirmFileName()"
-              (keydown.escape)="isEditingFileName = false"
+        <div class="flex flex-column md:flex-row md:align-items-start gap-2">
+          <div class="tools gap-1 md:flex md:flex-column md:w-5rem" role="toolbar" aria-label="Werkzeuge">
+            @for (entry of tools; track entry.id) {
+              <button
+                type="button"
+                class="tool flex flex-column align-items-center justify-content-center"
+                [class.tool--active]="tool === entry.id"
+                [title]="entry.label + ' (Taste ' + entry.key + ')'"
+                [attr.aria-pressed]="tool === entry.id"
+                (click)="setTool(tool === entry.id ? 'view' : entry.id)"
+              >
+                <i [class]="entry.icon"></i>
+                <span>{{ entry.label }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="viewport flex-1" [style.cursor]="cursors[tool]">
+            <div #stage class="viewport__stage relative w-full h-full">
+              <canvas #editorCanvas [width]="canvasSize" [height]="canvasSize" class="viewport__canvas" aria-label="Token Editor"></canvas>
+              <div #brushCursor class="viewport__cursor"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status bar: history and view -->
+        <div class="flex flex-wrap align-items-center gap-2 flex-order-2 md:flex-order-0">
+          <p-button label="Rückgängig" icon="pi pi-undo" [text]="true" size="small" title="Strg+Z" [disabled]="!canUndo" (onClick)="undo()" />
+          <p-button label="Wiederholen" icon="pi pi-replay" [text]="true" size="small" title="Strg+Y" [disabled]="!canRedo" (onClick)="redo()" />
+          <span class="shortcuts ml-auto mouse-only" title="Die Ansicht lässt sich in jedem Werkzeug zoomen und verschieben">
+            {{ tool === 'move' ? 'Strg + Mausrad' : 'Mausrad' }} zoomt · rechte Maustaste zieht
+          </span>
+          <span class="shortcuts ml-auto touch-only">
+            {{ tool === 'move' ? 'Zwei Finger ändern die Bildgröße' : 'Zwei Finger zoomen und verschieben die Ansicht' }}
+          </span>
+          <span class="flex align-items-center gap-1">
+            <p-button
+              icon="pi pi-search-minus"
+              [text]="true"
+              size="small"
+              ariaLabel="Ansicht verkleinern"
+              [disabled]="view.scale <= 1"
+              (onClick)="zoomView(0.8)"
             />
-            <span class="filename-ext">.{{ generatedFormat }}</span>
-            @if (!isEditingFileName) {
-              <p-button
-                icon="pi pi-pencil"
-                [text]="true"
-                [rounded]="true"
-                size="small"
-                (onClick)="isEditingFileName = true"
-                aria-label="Dateiname bearbeiten"
-              />
-            } @else {
-              <p-button
-                icon="pi pi-check"
-                [text]="true"
-                [rounded]="true"
-                size="small"
-                severity="success"
-                (onClick)="confirmFileName()"
-                aria-label="Bestätigen"
-              />
-            }
-          </div>
-
-          <div class="flex flex-wrap gap-2 justify-content-center">
-            <a [href]="downloadUrl" [download]="downloadFileName + '.' + generatedFormat" class="no-underline">
-              <p-button label="Token herunterladen" icon="pi pi-download" [severity]="foundry.canSaveFiles() ? 'secondary' : undefined" />
-            </a>
-            @if (foundry.canSaveFiles()) {
-              <p-button label="In Foundry speichern" icon="pi pi-cloud-upload" [loading]="foundrySaving" (onClick)="saveToFoundry()" />
-            }
-          </div>
-
-          @if (foundryStatus) {
-            <p class="foundry-status" [class.foundry-status--error]="foundryStatus.kind === 'error'" role="status">
-              <i [class]="foundryStatus.kind === 'error' ? 'pi pi-exclamation-triangle' : 'pi pi-check-circle'"></i>
-              {{ foundryStatus.text }}
-            </p>
-          }
+            <span class="option__value" title="Vergrößerung der Ansicht">{{ (view.scale * 100).toFixed(0) }} %</span>
+            <p-button icon="pi pi-search-plus" [text]="true" size="small" ariaLabel="Ansicht vergrößern" (onClick)="zoomView(1.25)" />
+            <p-button label="Einpassen" icon="pi pi-expand" [text]="true" size="small" [disabled]="view.scale === 1" (onClick)="fitView()" />
+          </span>
         </div>
+
+        <details class="shortcuts mouse-only flex-order-3 md:flex-order-0">
+          <summary>Tastenkürzel und Maus</summary>
+          <ul>
+            <li><kbd>H</kbd> <kbd>V</kbd> <kbd>B</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>P</kbd> Werkzeug wählen, <kbd>Esc</kbd> zurück zu »Ansehen«</li>
+            <li>Mausrad zoomt die Ansicht (bei »Bild platzieren« mit <kbd>Strg</kbd>, dort ändert das Mausrad allein die Bildgröße)</li>
+            <li>Rechte oder mittlere Maustaste, oder <kbd>Leertaste</kbd> + Ziehen: Ansicht verschieben, in jedem Werkzeug</li>
+            <li><kbd>X</kbd> wechselt bei der Maske zwischen »Ragt heraus« und »Hinter dem Ring«</li>
+            <li><kbd>+</kbd> <kbd>−</kbd> oder <kbd>[</kbd> <kbd>]</kbd> Pinsel größer und kleiner, <kbd>Alt</kbd> + Malen nimmt Gemaltes zurück</li>
+            <li><kbd>Strg</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd> Rückgängig und Wiederholen</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- The steps open one at a time (shared `name`), so the column fits beside the canvas -->
+      <div class="editor__side flex flex-column gap-3">
+        <div class="panel flex-row flex-wrap gap-3">
+          <div class="field-preview align-self-start">
+            <canvas #previewCanvas [width]="previewSize" [height]="previewSize"></canvas>
+          </div>
+          <div class="flex-1">
+            <span class="result-label">Vorschau</span>
+            <p class="panel__note">So groß ist der Token ungefähr auf dem Spielfeld. Alle Effekte sollten hier noch erkennbar sein.</p>
+          </div>
+        </div>
+
+        <!-- Figure: cut-out and automatic framings -->
+        <details class="panel block" name="token-steps" open>
+          <summary class="result-label">1 · Figur</summary>
+          <div class="flex flex-column gap-2 mt-2">
+            @if (!hasFigure) {
+              <p-button
+                label="Figur freistellen"
+                icon="pi pi-sparkles"
+                styleClass="w-full"
+                [loading]="isCutoutRunning"
+                [disabled]="isCutoutRunning"
+                (onClick)="removeBackground()"
+              />
+              @if (isCutoutRunning) {
+                <p class="panel__note">{{ cutoutProgressLabel }}</p>
+                <p-progressbar
+                  [value]="cutoutService.progress()"
+                  [mode]="cutoutService.phase() === 'download' ? 'determinate' : 'indeterminate'"
+                  [showValue]="false"
+                />
+              } @else if (!cutoutService.modelReady()) {
+                <p class="panel__note">
+                  Lässt die Figur aus der Münze herausragen. Läuft komplett in deinem Browser, das Bild wird nicht hochgeladen. Beim ersten Mal wird ein KI-Modell
+                  geladen ({{ cutoutService.downloadSizeLabel() }}).
+                </p>
+                <p class="panel__note touch-only">
+                  Auf Handys und Tablets kann das eine Weile dauern und viel Speicher brauchen, am besten also freistellen, bevor du malst.
+                </p>
+              }
+              @if (cutoutService.status() === 'error') {
+                <p-message severity="error">{{ cutoutService.errorMessage() }}</p-message>
+              }
+              @if (cutoutEmpty) {
+                <p-message severity="warn">Auf dem Bild wurde keine Figur erkannt.</p-message>
+              }
+            } @else {
+              <p class="panel__note">Wähle einen Ausschnitt. Feiner geht es danach mit den Werkzeugen:</p>
+              <div class="proposals">
+                @for (proposal of proposals; track proposal.label; let variant = $index) {
+                  <button type="button" class="proposal" (click)="applyProposal(variant)">
+                    <img [src]="proposal.url" alt="" />
+                    <span>{{ proposal.label }}</span>
+                  </button>
+                }
+              </div>
+              <div class="panel__line">
+                <p-button label="Bild platzieren" icon="pi pi-arrows-alt" [text]="true" size="small" (onClick)="setTool('move')" />
+                <p-button
+                  label="Maske bearbeiten"
+                  icon="pi pi-pencil"
+                  [text]="true"
+                  size="small"
+                  title="Selbst festlegen, was aus der Münze herausragt"
+                  (onClick)="setTool('mask')"
+                />
+              </div>
+            }
+            <div class="panel__line">
+              <span title="Mit mehr Platz kann die Figur weiter aus der Münze herausragen">Platz um die Münze</span>
+              <p-selectbutton
+                [options]="levels"
+                optionLabel="label"
+                optionValue="value"
+                [allowEmpty]="false"
+                [ngModel]="style.room"
+                (ngModelChange)="setRoom($event)"
+                size="small"
+              />
+            </div>
+            <label class="panel__switch"><p-toggleswitch [(ngModel)]="style.shadow" (ngModelChange)="changed()" /> Schatten der Figur auf dem Ring</label>
+          </div>
+        </details>
+
+        <!-- Damage: shattered ring and injury stage -->
+        <details class="panel block" name="token-steps">
+          <summary class="result-label">2 · Schaden</summary>
+          <div class="flex flex-column gap-2 mt-2">
+            <p class="panel__note">Der Ring bricht dort auf, wo die Figur ihn durchstößt, und an Bruchstellen, die du selbst setzt.</p>
+            <label class="option" title="Wie stark der Ring an seinen Bruchstellen zersplittert und wie weit die Stücke fliegen">
+              Zersplitterung
+              <input type="range" min="0" max="100" [value]="style.shatter * 100" (input)="setShatter($any($event.target).valueAsNumber)" />
+              <span class="option__value">{{ style.shatter ? (style.shatter * 100).toFixed(0) + ' %' : 'aus' }}</span>
+            </label>
+            <div class="panel__line">
+              <p-button label="Bruchstelle setzen" icon="pi pi-bolt" [text]="true" size="small" (onClick)="setTool('break')" />
+              <p-button label="Andere Bruchform" icon="pi pi-refresh" [text]="true" size="small" (onClick)="rerollDamage()" />
+            </div>
+            <label class="panel__field">
+              Verletzungsstufe
+              <p-select [options]="injuryOptions" optionLabel="label" optionValue="value" [(ngModel)]="style.injury" (ngModelChange)="changed()" />
+            </label>
+            <div class="panel__line">
+              <label class="panel__switch" title="Ab »Verwundet« kommen von selbst Spritzer am Ring dazu">
+                <p-toggleswitch [(ngModel)]="style.blood" (ngModelChange)="changed()" /> Blut bei Verletzung
+              </label>
+              <p-button label="Blut platzieren" icon="pi pi-circle-fill" [text]="true" size="small" (onClick)="setTool('blood')" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Particles -->
+        <details class="panel block" name="token-steps">
+          <summary class="result-label">3 · Partikel</summary>
+          <div class="flex flex-column gap-2 mt-2">
+            @for (entry of style.particles; track entry) {
+              <div class="particles">
+                <p-select [options]="themeOptions" optionLabel="label" optionValue="value" [(ngModel)]="entry.theme" (ngModelChange)="changed()" />
+                <p-select
+                  title="Wo die Partikel entstehen"
+                  [options]="placementOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  [(ngModel)]="entry.placement"
+                  (ngModelChange)="changed()"
+                />
+                <div class="particles__wide flex flex-wrap align-items-center justify-content-between gap-1">
+                  <p-selectbutton
+                    [options]="levels"
+                    optionLabel="label"
+                    optionValue="value"
+                    [allowEmpty]="false"
+                    [(ngModel)]="entry.amount"
+                    (ngModelChange)="changed()"
+                    size="small"
+                  />
+                  <span class="flex align-items-center gap-1">
+                    <input
+                      type="color"
+                      class="particles__color"
+                      title="Farbe"
+                      aria-label="Farbe"
+                      [ngModel]="themeColor(entry)"
+                      (ngModelChange)="entry.color = $event; changed()"
+                    />
+                    <p-button
+                      icon="pi pi-refresh"
+                      [text]="true"
+                      size="small"
+                      title="Andere Verteilung würfeln"
+                      ariaLabel="Andere Verteilung würfeln"
+                      (onClick)="entry.seed = entry.seed + 7; changed()"
+                    />
+                    <p-button
+                      icon="pi pi-trash"
+                      [text]="true"
+                      size="small"
+                      severity="danger"
+                      title="Effekt entfernen"
+                      ariaLabel="Effekt entfernen"
+                      (onClick)="removeParticles(entry)"
+                    />
+                  </span>
+                </div>
+                <label class="option particles__wide" title="Zeigt den Effekt nur im Bild innerhalb des Rings, nie auf dem Ring oder außerhalb der Münze">
+                  <input type="checkbox" [(ngModel)]="entry.inside" (ngModelChange)="changed()" /> Nur in der Münze
+                </label>
+              </div>
+            }
+            <div class="panel__line">
+              <p-button label="Effekt hinzufügen" icon="pi pi-plus" [text]="true" size="small" (onClick)="addParticles()" />
+              @if (style.particles.length) {
+                <p-button label="Bereich malen" icon="pi pi-sparkles" [text]="true" size="small" (onClick)="setTool('particles')" />
+              }
+            </div>
+            @if (style.particles.length) {
+              <div class="panel__line">
+                <p-button
+                  [label]="animate ? 'Anhalten' : 'Abspielen'"
+                  [icon]="animate ? 'pi pi-pause' : 'pi pi-play'"
+                  [text]="true"
+                  size="small"
+                  (onClick)="toggleAnimation()"
+                />
+                <label class="option flex-1" title="Welchen Augenblick der Bewegung der fertige Token zeigt">
+                  Augenblick
+                  <input type="range" min="0" [max]="loopLength" step="0.05" [disabled]="animate" [(ngModel)]="style.moment" (ngModelChange)="changed()" />
+                </label>
+              </div>
+            }
+          </div>
+        </details>
+
+        <details class="panel block" name="token-steps">
+          <summary class="result-label">4 · Speichern</summary>
+          <div class="flex flex-column gap-2 mt-2">
+            <app-token-export [scene]="scene" [name]="fileBaseName" (changePicture)="changeImage()" />
+          </div>
+        </details>
       </div>
     </div>
   }

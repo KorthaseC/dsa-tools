@@ -1,6 +1,6 @@
 {
   "name": "dsa-tools",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "authors": "sc",
   "description": "dsa-tools",
   "scripts": {
@@ -28,6 +28,7 @@
     "@angular/platform-server": "^22.2.4",
     "@angular/router": "^22.2.4",
     "@angular/ssr": "^22.2.5",
+    "@huggingface/transformers": "^4.3.2",
     "@primeuix/themes": "^3.0.0",
     "dotenv": "^16.4.5",
     "fflate": "^0.8.3",
@@ -62,6 +63,8 @@
     "@3d-dice/dice-box": false,
     "@parcel/watcher": false,
     "lmdb": false,
-    "msgpackr-extract": false
+    "msgpackr-extract": false,
+    "onnxruntime-node": false,
+    "protobufjs": false
   }
 }

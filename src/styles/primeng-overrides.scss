@@ -384,22 +384,38 @@ body.app-dark {
   --p-textarea-focus-border-color: #{$gold-primary};
   --p-textarea-placeholder-color: #{$gold-dim};
 
+  // ToggleButton / SelectButton — one dark framed track for the whole group; the chosen option is a
+  // gold pill set INTO that track. The track keeps its colour under the chosen option on purpose: a
+  // fully gold segment looked like one of the app's gold action buttons next to a dark one, so with
+  // two options nobody could tell which was selected.
   --p-togglebutton-background: #{$surface-card};
   --p-togglebutton-border-color: #{$surface-warm-border};
   --p-togglebutton-color: #{$gold-muted};
-  --p-togglebutton-hover-background: #{$hover-bg};
-  --p-togglebutton-hover-border-color: #{$gold-primary};
+  --p-togglebutton-hover-background: #{$surface-warm-bg};
   --p-togglebutton-hover-color: #{$gold-primary};
-  --p-togglebutton-checked-background: #{$gold-primary};
-  --p-togglebutton-checked-border-color: #{$gold-primary};
+  --p-togglebutton-checked-background: #{$surface-card};
+  --p-togglebutton-checked-border-color: #{$surface-warm-border};
   --p-togglebutton-checked-color: #{$contrast};
-  --p-togglebutton-checked-hover-background: #{$gold-hover};
-  --p-togglebutton-checked-hover-border-color: #{$gold-hover};
-  --p-togglebutton-checked-hover-color: #{$contrast};
-  --p-togglebutton-content-background: transparent;
   --p-togglebutton-content-checked-background: #{$gold-primary};
-  --p-togglebutton-content-checked-color: #{$contrast};
-  --p-togglebutton-content-checked-shadow: none;
+  --p-togglebutton-content-checked-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  --p-togglebutton-focus-ring-color: #{$gold-primary};
+
+  // ToggleSwitch — off: dark track with a dim handle; on: gold track with a dark handle, like the
+  // checked checkbox. The preset's "on" colour is emerald green.
+  --p-toggleswitch-background: #{$surface-card};
+  --p-toggleswitch-border-color: #{$surface-warm-border};
+  --p-toggleswitch-hover-background: #{$surface-warm-bg};
+  --p-toggleswitch-hover-border-color: #{$gold-primary};
+  --p-toggleswitch-checked-background: #{$gold-primary};
+  // The frame stays dark when on: a gold track with a gold frame dissolves on the parchment pages.
+  --p-toggleswitch-checked-border-color: #{$surface-warm-border};
+  --p-toggleswitch-checked-hover-background: #{$gold-hover};
+  --p-toggleswitch-checked-hover-border-color: #{$surface-warm-border};
+  --p-toggleswitch-handle-background: #{$gold-dim};
+  --p-toggleswitch-handle-hover-background: #{$gold-muted};
+  --p-toggleswitch-handle-checked-background: #{$contrast};
+  --p-toggleswitch-handle-checked-hover-background: #{$contrast};
+  --p-toggleswitch-focus-ring-color: #{$gold-primary};
 
   // Datepicker
   --p-datepicker-background: #{$surface-card};
@@ -519,6 +535,15 @@ body.app-dark {
     border-color: $surface-warm-border !important;
     color: $gold-dim !important;
   }
+}
+
+// ── SelectButton: the chosen option carries a check mark ────────────────────
+// Colour alone is ambiguous when there are only two options. Exactly one option is always chosen,
+// so the group keeps its width when the mark moves.
+.p-selectbutton .p-togglebutton-checked .p-togglebutton-content::before {
+  content: '\e909'; // pi-check
+  font-family: primeicons;
+  font-size: 0.8em;
 }
 
 // ── DataTable light-theme overrides ────────────────────────────────────────

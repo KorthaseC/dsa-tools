@@ -1,0 +1,84 @@
+<div class="flex flex-wrap align-items-center justify-content-between gap-2">
+  <span class="flex align-items-center gap-2">
+    Dateiformat
+    <p-selectbutton [options]="formatOptions" optionValue="value" [allowEmpty]="false" [ngModel]="format()" (ngModelChange)="format.set($event)" size="small">
+      <ng-template #item let-option>
+        <span [title]="option.hint">{{ option.label }}</span>
+      </ng-template>
+    </p-selectbutton>
+  </span>
+  <p-button label="Anderes Bild" icon="pi pi-image" severity="secondary" size="small" (onClick)="changePicture.emit()" />
+</div>
+<p-button label="Token erstellen" icon="pi pi-download" styleClass="w-full" (onClick)="generate()" />
+
+<!-- The finished token appears right here, so nothing has to be searched for further down the page -->
+@if (generated(); as token) {
+  <div class="flex flex-column align-items-center gap-2">
+    <img [src]="token.url" alt="Fertiger Token" class="token-preview" />
+    <div class="flex align-items-center gap-1">
+      <input
+        pInputText
+        class="filename-input"
+        aria-label="Dateiname"
+        [ngModel]="fileName()"
+        (ngModelChange)="fileName.set($event)"
+        [disabled]="!editingName()"
+        (keydown.enter)="confirmName()"
+        (keydown.escape)="editingName.set(false)"
+      />
+      <span>.{{ token.format }}</span>
+      @if (!editingName()) {
+        <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" size="small" ariaLabel="Dateiname bearbeiten" (onClick)="editingName.set(true)" />
+      } @else {
+        <p-button icon="pi pi-check" [text]="true" [rounded]="true" size="small" severity="success" ariaLabel="Bestätigen" (onClick)="confirmName()" />
+      }
+    </div>
+    <div class="flex flex-wrap gap-2 justify-content-center">
+      <a [href]="token.url" [download]="fileName() + '.' + token.format" class="no-underline">
+        <p-button label="Herunterladen" icon="pi pi-download" [severity]="foundry.canSaveFiles() ? 'secondary' : undefined" />
+      </a>
+      @if (foundry.canSaveFiles()) {
+        <p-button label="In Foundry speichern" icon="pi pi-cloud-upload" [loading]="foundrySaving()" (onClick)="saveToFoundry()" />
+      }
+    </div>
+  </div>
+}
+
+<div class="flex flex-wrap align-items-center justify-content-between gap-2">
+  <p-button
+    label="Alle 6 Verletzungsstufen (ZIP)"
+    icon="pi pi-images"
+    [text]="true"
+    size="small"
+    title="Sechs Bilder von unverletzt bis tot, zum Wechseln im Spiel"
+    [loading]="exporting()"
+    (onClick)="downloadStages()"
+  />
+  @if (canRecord && scene().style.particles.length) {
+    <p-button
+      label="Animation (WebM)"
+      icon="pi pi-video"
+      [text]="true"
+      size="small"
+      title="Bewegte Partikel als Video mit Transparenz, z. B. für Foundry. Die Aufnahme dauert 4 Sekunden."
+      [loading]="exporting()"
+      (onClick)="downloadAnimation()"
+    />
+  }
+</div>
+@if (foundry.canSaveFiles()) {
+  <p-button
+    label="Alle 6 Stufen in Foundry speichern"
+    icon="pi pi-cloud-upload"
+    [text]="true"
+    size="small"
+    [loading]="foundrySaving()"
+    (onClick)="saveStagesToFoundry()"
+  />
+}
+@if (foundryStatus(); as status) {
+  <p class="foundry-status" [class.foundry-status--error]="status.kind === 'error'" role="status">
+    <i [class]="status.kind === 'error' ? 'pi pi-exclamation-triangle' : 'pi pi-check-circle'"></i>
+    {{ status.text }}
+  </p>
+}

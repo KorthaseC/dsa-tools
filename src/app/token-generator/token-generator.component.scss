@@ -1,5 +1,5 @@
 .token-container {
-  max-width: 800px;
+  max-width: 1140px;
   margin: 0 auto;
 }
 
@@ -44,12 +44,6 @@
 
 // ── Upload area inner ──────────────────────────────────────────────────────
 
-.upload-area__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
 .upload-area__coin {
   width: 120px;
   height: 120px;
@@ -74,112 +68,269 @@
 
 // ── Editor ─────────────────────────────────────────────────────────────────
 
-.editor-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
+.editor {
+  &__main {
+    flex: 1 1 420px;
+    max-width: 700px;
+    min-width: 0;
 
-.canvas-wrapper {
-  width: 100%;
-  max-width: 400px;
-  aspect-ratio: 1 / 1;
-  touch-action: none; // prevents native scroll/zoom while interacting with the canvas
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-}
+    // On a screen the whole editor fits into the window: the column (tools + square canvas) is no wider
+    // than the height left beside the options and status bars allows. Never narrower than the tool column
+    // is high, though: below that the column would not get any shorter, only the canvas smaller.
+    @media (min-width: 768px) {
+      max-width: min(700px, max(29rem, calc(90vh - 14rem)));
+    }
+  }
 
-.editor-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  cursor: grab;
-
-  &:active {
-    cursor: grabbing;
+  &__side {
+    flex: 1 1 300px;
+    max-width: 380px;
+    min-width: 0;
   }
 }
 
-.editor-hint {
-  color: #7a6244;
-  font-size: 0.8rem;
-  text-align: center;
-}
-
-// ── Result ─────────────────────────────────────────────────────────────────
-
-.result-section {
-  max-width: 400px;
-  margin: 0 auto;
-}
-
-// Intentional local override of the global .result-card:
-// uses a transparent gold tint instead of the parchment (#f5e8c8) background.
-.result-card {
-  background: rgba(200, 149, 42, 0.06);
+// Says what the active tool does and holds its settings. The fixed minimum height keeps the canvas
+// from jumping when the tool changes (on a phone the bar sits below the canvas, see the template).
+.options {
+  min-height: 9rem;
+  padding: 0.6rem 0.75rem;
   border: 1px solid rgba(200, 149, 42, 0.3);
-  border-radius: 12px;
-  padding: 1.25rem 1.5rem;
-}
+  border-radius: 10px;
+  background: rgba(200, 149, 42, 0.06);
+  color: #5a3a10;
+  font-size: 0.85rem;
 
-// .result-label is defined globally in shared-components.scss
-
-.result-preview {
-  width: 200px;
-  height: 200px;
-  object-fit: contain;
-  border-radius: 50%;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-}
-
-// ── Filename row ───────────────────────────────────────────────────────────
-
-.filename-row {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.875rem;
-}
-
-.filename-input {
-  width: 160px;
-  font-size: 0.875rem;
-  padding: 0.25rem 0.5rem;
-
-  // Read-only state renders as plain text with a thin outline, so the field
-  // reads as a label until the edit button is pressed.
-  &:disabled {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-    color: #5a3a10;
-    font-weight: 500;
-    cursor: default;
-    opacity: 1;
-    border: 1px solid;
+  &__help {
+    margin: 0 0 0.5rem;
   }
 }
 
-.filename-ext {
-  color: #7a6244;
-  font-size: 0.875rem;
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  input {
+    accent-color: #a8853f;
+  }
+
+  input[type='range'] {
+    width: 130px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__number {
+    width: 3.6rem;
+    padding: 0.15rem 0.3rem;
+    border: 1px solid rgba(120, 80, 20, 0.35);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.5);
+    color: inherit;
+    font: inherit;
+  }
+
+  &__value {
+    min-width: 3rem;
+    white-space: nowrap;
+    color: #5a3a10;
+    font-size: 0.85rem;
+  }
 }
 
-// ── Foundry status ─────────────────────────────────────────────────────────
-
-.foundry-status {
-  margin: 0;
-  font-size: 0.85rem;
-  color: #3f6b2a;
-  text-align: center;
-  overflow-wrap: anywhere;
+// Icon with its name underneath: nothing has to be guessed.
+.tool {
+  gap: 0.2rem;
+  min-width: 0;
+  min-height: 3.6rem;
+  padding: 0.45rem 0.2rem;
+  border: 1px solid rgba(120, 80, 20, 0.35);
+  border-radius: 8px;
+  background: rgba(120, 80, 20, 0.06);
+  color: #5a3a10;
+  font-size: 0.7rem;
+  line-height: 1.15;
+  cursor: pointer;
 
   i {
-    margin-right: 0.25rem;
+    font-size: 1.05rem;
   }
 
-  &--error {
-    color: #8a2a1a;
+  &:hover {
+    background: rgba(120, 80, 20, 0.16);
+  }
+
+  &--active,
+  &--active:hover {
+    background: #a8853f;
+    border-color: #7a5518;
+    color: #fff;
+  }
+}
+
+// Holding a finger down to paint must not select text or open the callout of iOS.
+.viewport,
+.tool {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+// The frame clips the zoomed view; the stage inside is what zooms and moves.
+.viewport {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  touch-action: none; // prevents native scroll/zoom while interacting with the canvas
+  border-radius: 12px;
+  border: 1px solid rgba(120, 80, 20, 0.35);
+  // Chequered backdrop, so transparent parts of the token are recognisable as such.
+  background: repeating-conic-gradient(#d9c9a3 0% 25%, #cdbb92 0% 50%) 0 0 / 24px 24px;
+
+  &__stage {
+    transform-origin: 0 0;
+  }
+
+  &__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__cursor {
+    display: none;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    // One thin line that inverts what lies under it: visible on any picture, and it hides nothing,
+    // however small the brush or however far the view is zoomed in. A shadow and not a border,
+    // because a border never gets thinner than one pixel before the zoom is applied.
+    box-shadow: 0 0 0 calc(1px / var(--zoom, 1)) #fff;
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+}
+
+.shortcuts {
+  color: #7a6244;
+  font-size: 0.8rem;
+
+  ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.1rem;
+    line-height: 1.7;
+  }
+
+  kbd {
+    padding: 0 0.3rem;
+    border: 1px solid rgba(120, 80, 20, 0.4);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.5);
+    font: inherit;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(200, 149, 42, 0.3);
+  border-radius: 10px;
+  background: rgba(200, 149, 42, 0.06);
+  color: #5a3a10;
+  font-size: 0.875rem;
+
+  &__line,
+  &__switch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  &__switch {
+    justify-content: flex-start;
+    cursor: pointer;
+  }
+
+  &__field {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  &__note {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+  }
+}
+
+// The token at about the size it has on the playing field, on a dark map-like ground.
+.field-preview {
+  padding: 10px;
+  border-radius: 8px;
+  background: #3b4a34;
+
+  canvas {
+    display: block;
+    width: 80px;
+    height: 80px;
+  }
+}
+
+.proposals,
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+// Three in a row on a phone, where six would not leave room for their names; a column from `md` on (template).
+@media (min-width: 576px) {
+  .tools {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.proposal {
+  padding: 0.3rem;
+  border: 1px solid rgba(120, 80, 20, 0.35);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.35);
+  color: inherit;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #7a5518;
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+  }
+}
+
+.particles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 0.35rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(200, 149, 42, 0.3);
+
+  &__wide {
+    grid-column: 1 / -1;
+  }
+
+  &__color {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
   }
 }
