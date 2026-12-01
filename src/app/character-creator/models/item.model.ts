@@ -16,7 +16,6 @@ export interface CatalogEntry extends NamedEntry {
   weight: number; // Gewicht (Stein)
   price?: number; // Preis / Wert (Silbertaler)
   availability?: string; // Typ / Typus: "allgemein" | "einzigartig" | …
-  note?: string; // short rule note (VN / Anmerkung)
 }
 
 // General Besitz item (BesitzGetInfo) — books, tools, alchemy products, …

@@ -744,7 +744,7 @@ export const ALL_LITURGIES: Liturgy[] = [
       { name: "groessereentfernung", label: "Größere Entfernung", apCost: 2, requiredSkillValue: 8 },
       { name: "kuerzereliturgiedauer", label: "Kürzere Liturgiedauer", apCost: 2, requiredSkillValue: 10 },
       { name: "goettlichergriff", label: "Göttlicher Griff", apCost: 4, requiredSkillValue: 12 },
-      { name: "nandusindex", label: "Nandus… Index", apCost: 4, requiredSkillValue: 14 },
+      { name: "nandusindex", label: "Nandus’ Index", apCost: 4, requiredSkillValue: 14 },
       { name: "mehrerebuecher", label: "Mehrere Bücher", apCost: 6, requiredSkillValue: 16 },
     ],
   },

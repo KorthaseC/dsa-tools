@@ -541,3 +541,13 @@ describe('Zauber-/Liturgieerweiterungen cost AP', () => {
     expect(extensionApCost(r)).toBe(ext.apCost);
   });
 });
+
+describe('Füchsisch — general vs. regional price', () => {
+  it('charges 3 AP for general and 1 AP for regional Füchsisch (one city, free-text detail)', () => {
+    const sa = ALL_SPECIAL_ABILITIES.find((s) => s.name === 'fuechsisch')!;
+    expect(sa.freeText).toBe('Region / Stadt');
+    expect(specialAbilityCost({ name: 'fuechsisch', param: 'allgemein' })).toBe(3);
+    expect(specialAbilityCost({ name: 'fuechsisch', param: 'regional', area: 'Gareth' })).toBe(1);
+    expect(specialAbilityCost({ name: 'fuechsisch' })).toBe(3); // nothing picked yet → the standard variant
+  });
+});

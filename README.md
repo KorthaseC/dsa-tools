@@ -103,14 +103,16 @@ what the privacy notice promises.
 
 - **ONNX runtime** (≈ 41 MB): the build copies it from `node_modules/onnxruntime-web/dist` to
   `/assets/ort/` (`angular.json`), so every deploy brings it along. Nothing to do.
-- **Models** (≈ 340 MB): not part of the deploy, which replaces `dist/…/browser` completely. Put them
+- **Models** (≈ 300 MB): not part of the deploy, which replaces `dist/…/browser` completely. Put them
   on the server once:
 
   1. `node scripts/fetch-cutout-models.mjs ../dsa-tools-models` (any folder outside the repo). It loads
-     both models from fixed commits and checks every file against its SHA-256.
+     both models from fixed commits and checks every file against its SHA-256. The CPU model file is
+     our own build (see below) and comes ready-made from the live site, so keep a local copy of it.
   2. Copy the *content* of that folder to `/var/www/models/` on the server, e.g.
-     `rsync -av ../dsa-tools-models/ server:/var/www/models/`. It holds `birefnet-lite-webgpu-v1/`
-     (WebGPU, 115 MB) and `birefnet-lite-v1/` (CPU, 225 MB).
+     `rsync -av ../dsa-tools-models/ server:/var/www/models/`. It holds `birefnet-lite-webgpu-v2/`
+     (WebGPU, 115 MB) and `birefnet-lite-v2/` (CPU, 181 MB). Older `…-v1/` folders can be deleted
+     once the app that uses `-v2` is live.
   3. Caddy, live **and** dev, before `import angular_static`:
 
      ```
@@ -121,13 +123,18 @@ what the privacy notice promises.
      }
      ```
 
-  4. Check: `curl -sI https://dsa-tools.de/models/birefnet-lite-webgpu-v1/config.json` must answer `200`.
+  4. Check: `curl -sI https://dsa-tools.de/models/birefnet-lite-webgpu-v2/config.json` and `…/birefnet-lite-v2/onnx/model.onnx` must
+     answer `200`.
 
 - **Order:** upload the models and set up Caddy first, then deploy the app. Otherwise the background
   removal fails on the site.
-- **A new model** gets a new folder (`…-v2`) and its entry in `CUTOUT_MODELS`
+- **A new model** gets a new folder (`…-v3`) and its entry in `CUTOUT_MODELS`
   (`src/app/token-generator/token-cutout.types.ts`). The files are cached for good, so new content
   under an old address would never reach a visitor.
+- **The CPU model** is the stock export rewritten by `scripts/patch-cutout-model.py` (same weights,
+  mathematically equivalent operations), because the stock export needs more than the 4 GB
+  WebAssembly heap and ends in `std::bad_alloc`. Only building a new version needs the script (Python 3
+  with `pip install onnx onnxruntime`); its docstring lists the steps.
 - **Locally:** `npm start` forwards `/models` to the live site (`proxy.models.mjs`). Without the live
   site: fetch into `<dir>/models`, serve `<dir>` with any static server (port 8090, say) and run
   `MODELS_ORIGIN=http://localhost:8090 npm start`.

@@ -184,7 +184,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "drachenzaubermacht",
       "label": "Drachenzaubermacht",
-      "cost": 15
+      "cost": 15,
+      "requiresAncestor": [
+        "purpurwurmnichtzaubernd",
+        "purpurwurmzaubernd"
+      ]
     },
     {
       "name": "dreistrahl",
@@ -205,12 +209,28 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "feuerhand",
       "label": "Feuerhand",
-      "cost": 10
+      "cost": 10,
+      "requiresAncestor": [
+        "einhorndrache",
+        "hoehlendrache",
+        "kaiserdrache",
+        "purpurwurmnichtzaubernd",
+        "purpurwurmzaubernd",
+        "riesenlindwurm"
+      ]
     },
     {
       "name": "flammenhand",
       "label": "Flammenhand",
-      "cost": 10
+      "cost": 10,
+      "requiresAncestor": [
+        "einhorndrache",
+        "hoehlendrache",
+        "kaiserdrache",
+        "purpurwurmnichtzaubernd",
+        "purpurwurmzaubernd",
+        "riesenlindwurm"
+      ]
     },
     {
       "name": "gedankensprache",
@@ -241,7 +261,15 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "odemwaffefeuer",
       "label": "Odemwaffe (Feuer)",
-      "cost": 15
+      "cost": 15,
+      "requiresAncestor": [
+        "einhorndrache",
+        "hoehlendrache",
+        "kaiserdrache",
+        "purpurwurmnichtzaubernd",
+        "purpurwurmzaubernd",
+        "riesenlindwurm"
+      ]
     },
     {
       "name": "schuppenkleidi",
@@ -256,7 +284,15 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "schwingenpaar",
       "label": "Schwingenpaar",
-      "cost": 20
+      "cost": 20,
+      "requiresAncestor": [
+        "einhorndrache",
+        "gletscherwurm",
+        "kaiserdrache",
+        "purpurwurmnichtzaubernd",
+        "purpurwurmzaubernd",
+        "riesenlindwurm"
+      ]
     },
     {
       "name": "telepathieueberflutung",
@@ -269,7 +305,15 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "temperaturimmunitaethitze",
       "label": "Temperaturimmunität (Hitze)",
-      "cost": 10
+      "cost": 10,
+      "requiresAncestor": [
+        "einhorndrache",
+        "hoehlendrache",
+        "kaiserdrache",
+        "purpurwurmnichtzaubernd",
+        "purpurwurmzaubernd",
+        "riesenlindwurm"
+      ]
     },
     {
       "name": "temperaturimmunitaetkaelte",
@@ -423,7 +467,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "gabedersonne",
       "label": "Gabe der Sonne",
-      "cost": 10
+      "cost": 10,
+      "requiresAncestor": [
+        "holde",
+        "vila"
+      ]
     },
     {
       "name": "gabedesmondes",
@@ -478,7 +526,10 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "muttererde",
       "label": "Muttererde",
-      "cost": 12
+      "cost": 12,
+      "requiresAncestor": [
+        "oreade"
+      ]
     },
     {
       "name": "rauschderleidenschaft",
@@ -1820,7 +1871,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "cost": 3
     },
     {
-      "name": "baltreischerpailos",
+      "name": "baltrescherpailos",
       "label": "Baltreïscher Pailos",
       "cost": 3
     },
@@ -2110,14 +2161,14 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "cost": 2
     },
     {
-      "name": "drehleier",
-      "label": "Drehleier",
-      "cost": 2
-    },
-    {
       "name": "drehoel",
       "label": "Dreh-Öl",
       "cost": 6
+    },
+    {
+      "name": "drehleier",
+      "label": "Drehleier",
+      "cost": 2
     },
     {
       "name": "dressurvonflugechsen",
@@ -2195,12 +2246,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "cost": 3
     },
     {
-      "name": "drolerspitze",
+      "name": "drlerspitze",
       "label": "Drôler Spitze",
       "cost": 2
     },
     {
-      "name": "drolina",
+      "name": "drlina",
       "label": "Drôlina",
       "cost": 2
     },
@@ -3350,7 +3401,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "cost": 2
     },
     {
-      "name": "lurerlindwurmschlaeger",
+      "name": "lrerlindwurmschlaeger",
       "label": "Lûrer Lindwurmschläger",
       "cost": 3
     },
@@ -4175,14 +4226,14 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "cost": 6
     },
     {
-      "name": "seekriegerruestung",
-      "label": "Seekriegerrüstung",
-      "cost": 3
-    },
-    {
       "name": "seekriegersarissa",
       "label": "Seekrieger-Sarissa",
       "cost": 1
+    },
+    {
+      "name": "seekriegerruestung",
+      "label": "Seekriegerrüstung",
+      "cost": 3
     },
     {
       "name": "seelenrabe",
@@ -4311,12 +4362,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "singendeklingenacht",
-      "label": "Singende Klinge „Nacht“",
+      "label": "Singende Klinge …Nacht…",
       "cost": 2
     },
     {
       "name": "singendeklingetag",
-      "label": "Singende Klinge „Tag“",
+      "label": "Singende Klinge …Tag…",
       "cost": 2
     },
     {
@@ -4350,7 +4401,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "cost": 9
     },
     {
-      "name": "skuta",
+      "name": "skta",
       "label": "Skúta",
       "cost": 1
     },
@@ -4995,6 +5046,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "cost": 4
     },
     {
+      "name": "zorganschokolade",
+      "label": "Zorgan-Schokolade",
+      "cost": 2
+    },
+    {
       "name": "zorganerringelpanzer",
       "label": "Zorganer Ringelpanzer",
       "cost": 3
@@ -5003,11 +5059,6 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "name": "zorganpocken",
       "label": "Zorganpocken",
       "cost": 5
-    },
-    {
-      "name": "zorganschokolade",
-      "label": "Zorgan-Schokolade",
-      "cost": 2
     },
     {
       "name": "zugbruecke",
@@ -11412,7 +11463,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ashtasuulgift",
-      "label": "Ashtasuul-Gift"
+      "label": "Ashta’suul-Gift"
     },
     {
       "name": "ashulabsgift",
@@ -11520,7 +11571,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "charybyzztraum",
-      "label": "CharybYzz Traum"
+      "label": "Charyb’Yzz’ Traum"
     },
     {
       "name": "cheriacha",
@@ -11812,11 +11863,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "khashirrothgift",
-      "label": "Khashirroth-Gift"
+      "label": "Khash’irroth-Gift"
     },
     {
       "name": "khidmakhabulgift",
-      "label": "Khidmakhabul-Gift"
+      "label": "Khidma’kha’bul-Gift"
     },
     {
       "name": "klapperschlangengift",
@@ -12296,7 +12347,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tonkemla",
-      "label": "TonKemla"
+      "label": "Ton’Kemla"
     },
     {
       "name": "totenbleiche",
@@ -13721,7 +13772,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "chrssirssrkult",
-      "label": "ChrSsirSsr-Kult"
+      "label": "Chr’Ssir’Ssr-Kult"
     },
     {
       "name": "efferdkirche",
@@ -13748,12 +13799,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "label": "Graveshkult"
     },
     {
-      "name": "hesindekirche",
-      "label": "Hesindekirche"
+      "name": "hszintkult",
+      "label": "H’Szint-Kult"
     },
     {
-      "name": "hszintkult",
-      "label": "HSzint-Kult"
+      "name": "hesindekirche",
+      "label": "Hesindekirche"
     },
     {
       "name": "ifirnkirche",
@@ -13769,7 +13820,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "krthonchhkult",
-      "label": "KrThonChh-Kult"
+      "label": "Kr’Thon’Chh-Kult"
     },
     {
       "name": "levthankult",
@@ -13857,7 +13908,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "vsarkult",
-      "label": "Vsar-Kult"
+      "label": "V’sar-Kult"
     },
     {
       "name": "zsahhkult",
@@ -14221,7 +14272,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "quanothinfektion",
-      "label": "QuAnoth-Infektion"
+      "label": "Qu’Anoth-Infektion"
     },
     {
       "name": "rascherwahn",
@@ -16979,7 +17030,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "graqualosvermittlung",
-      "label": "Graqualos Vermittlung"
+      "label": "Graqualos’ Vermittlung"
     },
     {
       "name": "grossebrandherde",
@@ -18039,7 +18090,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nandusindex",
-      "label": "Nandus Index"
+      "label": "Nandus’ Index"
     },
     {
       "name": "narbenheilung",
@@ -18187,11 +18238,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "praiosordnung",
-      "label": "Praios Ordnung"
+      "label": "Praios’ Ordnung"
     },
     {
       "name": "praioswille",
-      "label": "Praios Wille"
+      "label": "Praios’ Wille"
     },
     {
       "name": "praeventiverbann",
@@ -19717,7 +19768,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "schlaechterinderhranga",
-      "label": "Schlächter:in der HRanga"
+      "label": "Schlächter:in der H’Ranga"
     },
     {
       "name": "seherinderseele",
@@ -19903,11 +19954,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "blakharaztyakraman",
-      "label": "Blakharaz (Tyakraman)"
+      "label": "Blakharaz (Tyakra’man)"
     },
     {
       "name": "charyptorothgalkzuul",
-      "label": "Charyptoroth (Galkzuul)"
+      "label": "Charyptoroth (Gal’k’zuul)"
     },
     {
       "name": "heskateteskates",
@@ -20053,23 +20104,23 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "warrhianberg",
-      "label": "Warrhian (Berg)"
+      "label": "War’rhian (Berg)"
     },
     {
       "name": "warrhianfinsternis",
-      "label": "Warrhian (Finsternis)"
+      "label": "War’rhian (Finsternis)"
     },
     {
       "name": "warrhianlicht",
-      "label": "Warrhian (Licht)"
+      "label": "War’rhian (Licht)"
     },
     {
       "name": "warrhianwald",
-      "label": "Warrhian (Wald)"
+      "label": "War’rhian (Wald)"
     },
     {
       "name": "warrhianwasser",
-      "label": "Warrhian (Wasser)"
+      "label": "War’rhian (Wasser)"
     }
   ],
   "PaktArray:Hoher Geist": [
@@ -21120,7 +21171,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "chrssirssrkult",
-      "label": "ChrSsirSsr-Kult"
+      "label": "Chr’Ssir’Ssr-Kult"
     },
     {
       "name": "efferdkirche",
@@ -21171,16 +21222,16 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "label": "Graveshkult"
     },
     {
+      "name": "hszintkult",
+      "label": "H’Szint-Kult"
+    },
+    {
       "name": "hesindekirche",
       "label": "Hesindekirche"
     },
     {
       "name": "hilfsbereitschaftbannungdesboesen",
       "label": "Hilfsbereitschaft, Bannung des Bösen"
-    },
-    {
-      "name": "hszintkult",
-      "label": "HSzint-Kult"
     },
     {
       "name": "ifirnkirche",
@@ -21200,7 +21251,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "krthonchhkult",
-      "label": "KrThonChh-Kult"
+      "label": "Kr’Thon’Chh-Kult"
     },
     {
       "name": "kultgebote",
@@ -21363,12 +21414,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "label": "Tsakirche"
     },
     {
-      "name": "voelkerverstaendigungfriedfertigkeit",
-      "label": "Völkerverständigung, Friedfertigkeit"
+      "name": "vsarkult",
+      "label": "V’sar-Kult"
     },
     {
-      "name": "vsarkult",
-      "label": "Vsar-Kult"
+      "name": "voelkerverstaendigungfriedfertigkeit",
+      "label": "Völkerverständigung, Friedfertigkeit"
     },
     {
       "name": "wahrungvonstilundaesthetikinallenhandlungenehrenhafterkampfloyalitaetzurauftraggeberin",
@@ -25821,7 +25872,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "geheimermagistravonashgrabaal",
-      "label": "Geheime:r Magist:ra von AshGrabaal",
+      "label": "Geheime:r Magist:ra von Ash’Grabaal",
       "cost": 20
     },
     {
@@ -25945,7 +25996,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "animistenmudrannuriq",
-      "label": "Animisten: MudranNuriq"
+      "label": "Animisten: Mudran’Nuriq"
     },
     {
       "name": "animistennipakaukocanan",
@@ -26840,8 +26891,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
   ],
   "WahrerNameArray:D, G": [
     {
+      "name": "anycha",
+      "label": "A’Ny’Cha"
+    },
+    {
       "name": "abbalryghoq",
-      "label": "Abbalryghoq"
+      "label": "Ab’balryghoq"
     },
     {
       "name": "abysmaroth",
@@ -26869,7 +26924,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "amiketezoth",
-      "label": "AmIketezoth"
+      "label": "Am’Iketezoth"
     },
     {
       "name": "amrifas",
@@ -26878,10 +26933,6 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "amrychoth",
       "label": "Amrychoth"
-    },
-    {
-      "name": "anycha",
-      "label": "ANyCha"
     },
     {
       "name": "arakalbaum",
@@ -26901,7 +26952,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ashtasuul",
-      "label": "Ashtasuul"
+      "label": "Ashta’suul"
     },
     {
       "name": "assrael",
@@ -26913,23 +26964,23 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ateshseruhn",
-      "label": "AteshSeruhn"
+      "label": "Atesh’Seruhn"
     },
     {
       "name": "atuum",
       "label": "Atuum"
     },
     {
+      "name": "azkabil",
+      "label": "Az’Kabil"
+    },
+    {
       "name": "azamir",
       "label": "Azamir"
     },
     {
-      "name": "azkabil",
-      "label": "AzKabil"
-    },
-    {
       "name": "azzirtrathtok",
-      "label": "Azzir-Trathtok"
+      "label": "Azzir-Trath’tok"
     },
     {
       "name": "azzitai",
@@ -26937,7 +26988,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balirhiadh",
-      "label": "BalIrhiadh"
+      "label": "Bal’Irhiadh"
     },
     {
       "name": "balkabireth",
@@ -26945,7 +26996,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balkhabul",
-      "label": "Balkhabul"
+      "label": "Balkha’bul"
     },
     {
       "name": "barabuul",
@@ -26957,11 +27008,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "beelymash",
-      "label": "BeelYmash"
+      "label": "Beel’Ymash"
     },
     {
       "name": "bhalevek",
-      "label": "BhaLevek"
+      "label": "Bha’Levek"
     },
     {
       "name": "bhurkhesch",
@@ -26973,19 +27024,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "brukhaklah",
-      "label": "BrukhaKlah"
-    },
-    {
-      "name": "chaikasht",
-      "label": "ChaiKashêt"
+      "label": "Brukha’Klah"
     },
     {
       "name": "chakhar",
-      "label": "ChaKhar"
+      "label": "Cha’Khar"
     },
     {
       "name": "chamuyan",
-      "label": "ChaMuyan"
+      "label": "Cha’Muyan"
+    },
+    {
+      "name": "chaikasht",
+      "label": "Chai’Kashêt"
     },
     {
       "name": "chuchathabomek",
@@ -26993,7 +27044,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "churchai",
-      "label": "Churchai"
+      "label": "Chur’chai"
     },
     {
       "name": "cthllanogog",
@@ -27053,7 +27104,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "fargyraff",
-      "label": "Fargyraff"
+      "label": "Fargy’raff"
     },
     {
       "name": "frazzaroth",
@@ -27061,7 +27112,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ghonchmur",
-      "label": "Ghonchmur"
+      "label": "Ghon’chmur"
     },
     {
       "name": "ghorong",
@@ -27077,7 +27128,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "glazmadraa",
-      "label": "Glazmadraa"
+      "label": "Glaz’madraa"
     },
     {
       "name": "gnarishajtumar",
@@ -27101,7 +27152,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "gratmalokath",
-      "label": "GratMalokath"
+      "label": "Grat’Malokath"
     },
     {
       "name": "gregorroth",
@@ -27129,11 +27180,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "hiaisaad",
-      "label": "HiaiSaad"
+      "label": "Hiai’Saad"
     },
     {
       "name": "hirrnirat",
-      "label": "HirrNirat"
+      "label": "Hirr’Nirat"
     },
     {
       "name": "iltapethundistapher",
@@ -27193,7 +27244,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "kharzoreel",
-      "label": "KharzOreel"
+      "label": "Kharz’Oreel"
     },
     {
       "name": "khashirroth",
@@ -27205,7 +27256,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "khidmakhabul",
-      "label": "Khidmakhabul"
+      "label": "Khidma’kha’bul"
     },
     {
       "name": "khuralthu",
@@ -27217,7 +27268,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "libaal",
-      "label": "Libaal"
+      "label": "Li’baal"
+    },
+    {
+      "name": "mahaytam",
+      "label": "Ma’Hay’Tam"
     },
     {
       "name": "mactans",
@@ -27232,16 +27287,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "label": "Madayraëel"
     },
     {
-      "name": "mahaytam",
-      "label": "MaHayTam"
-    },
-    {
       "name": "marukmethai",
       "label": "Maruk-Methai"
     },
     {
       "name": "mhekthagor",
-      "label": "MhekThagor"
+      "label": "Mhek’Thagor"
     },
     {
       "name": "mibogor",
@@ -27257,7 +27308,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nabpashakoth",
-      "label": "NabPashakoth"
+      "label": "Nab’Pashakoth"
     },
     {
       "name": "nakhatheth",
@@ -27289,7 +27340,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nudrudhaba",
-      "label": "NudruDhaba"
+      "label": "Nudru’Dhaba"
     },
     {
       "name": "nurumbaal",
@@ -27309,7 +27360,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pakramal",
-      "label": "PakRamal"
+      "label": "Pak’Ramal"
     },
     {
       "name": "passuth",
@@ -27321,11 +27372,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pryadha",
-      "label": "PryAdha"
+      "label": "Pry’Adha"
     },
     {
       "name": "pytkur",
-      "label": "PytKur"
+      "label": "Pyt’Kur"
     },
     {
       "name": "qasaar",
@@ -27337,7 +27388,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "quanoth",
-      "label": "QuAnoth"
+      "label": "Qu’Anoth"
     },
     {
       "name": "quitslinga",
@@ -27349,7 +27400,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "rasnafath",
-      "label": "RasNaFath"
+      "label": "Ras’NaFath"
     },
     {
       "name": "schurubaal",
@@ -27373,7 +27424,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "shzzzharr",
-      "label": "ShzzZharr"
+      "label": "Shzz’Zharr"
     },
     {
       "name": "sordul",
@@ -27393,7 +27444,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tahqili",
-      "label": "TahQiLi"
+      "label": "Tah’Qi’Li"
     },
     {
       "name": "taifelel",
@@ -27401,7 +27452,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tasgulgolin",
-      "label": "TasgulGolin"
+      "label": "Tasgul’Golin"
     },
     {
       "name": "thalon",
@@ -27417,7 +27468,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tjamakra",
-      "label": "TjaMakra"
+      "label": "Tja’Makra"
     },
     {
       "name": "tlaluc",
@@ -27469,15 +27520,15 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "uttaravha",
-      "label": "UttaraVha"
+      "label": "Uttara’Vha"
     },
     {
       "name": "uulrikh",
-      "label": "UulRikh"
+      "label": "Uul’Rikh"
     },
     {
       "name": "velmaayeth",
-      "label": "VelMaayeth"
+      "label": "Vel’Maayeth"
     },
     {
       "name": "vhatacheor",
@@ -27497,19 +27548,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yaryuraam",
-      "label": "YarYuraam"
+      "label": "Yar’Yuraam"
     },
     {
       "name": "yashnatam",
-      "label": "YashNatam"
+      "label": "Yash’Natam"
     },
     {
       "name": "yashoreel",
-      "label": "YashOreel"
+      "label": "Yash’Oreel"
     },
     {
       "name": "yelarizel",
-      "label": "YelArizel"
+      "label": "Yel’Arizel"
     },
     {
       "name": "yeolkhardas",
@@ -27517,11 +27568,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yexvragor",
-      "label": "YexVragor"
+      "label": "Yex’Vragor"
     },
     {
       "name": "yishazrhi",
-      "label": "YishAzrhi"
+      "label": "Yish’Azrhi"
     },
     {
       "name": "ylmadath",
@@ -27529,11 +27580,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yonahoh",
-      "label": "YoNahoh"
+      "label": "Yo’Nahoh"
     },
     {
       "name": "yougghatugythot",
-      "label": "Yougghatugythot"
+      "label": "Yo’ugghatugythot"
     },
     {
       "name": "ystphogorthu",
@@ -27545,7 +27596,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zazamotlgnakhyaa",
-      "label": "Zazamotlgnakhyaa"
+      "label": "Zazamotl’gnakhyaa"
     },
     {
       "name": "zhylwyraq",
@@ -27553,21 +27604,25 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zoghslot",
-      "label": "ZoghSlot"
+      "label": "Zogh’Slot"
     },
     {
       "name": "zuulodox",
-      "label": "Zuulodox"
+      "label": "Zuul’odox"
     },
     {
       "name": "zyrrashin",
-      "label": "ZyrraShin"
+      "label": "Zyrra’Shin"
     }
   ],
   "WahrerNameArray:D, G+": [
     {
+      "name": "anycha",
+      "label": "A’Ny’Cha"
+    },
+    {
       "name": "abbalryghoq",
-      "label": "Abbalryghoq"
+      "label": "Ab’balryghoq"
     },
     {
       "name": "abysmaroth",
@@ -27595,7 +27650,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "amiketezoth",
-      "label": "AmIketezoth"
+      "label": "Am’Iketezoth"
     },
     {
       "name": "amrifas",
@@ -27604,10 +27659,6 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "amrychoth",
       "label": "Amrychoth"
-    },
-    {
-      "name": "anycha",
-      "label": "ANyCha"
     },
     {
       "name": "arakalbaum",
@@ -27627,7 +27678,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ashtasuul",
-      "label": "Ashtasuul"
+      "label": "Ashta’suul"
     },
     {
       "name": "assrael",
@@ -27639,23 +27690,23 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ateshseruhn",
-      "label": "AteshSeruhn"
+      "label": "Atesh’Seruhn"
     },
     {
       "name": "atuum",
       "label": "Atuum"
     },
     {
+      "name": "azkabil",
+      "label": "Az’Kabil"
+    },
+    {
       "name": "azamir",
       "label": "Azamir"
     },
     {
-      "name": "azkabil",
-      "label": "AzKabil"
-    },
-    {
       "name": "azzirtrathtok",
-      "label": "Azzir-Trathtok"
+      "label": "Azzir-Trath’tok"
     },
     {
       "name": "azzitai",
@@ -27663,7 +27714,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balirhiadh",
-      "label": "BalIrhiadh"
+      "label": "Bal’Irhiadh"
     },
     {
       "name": "balkabireth",
@@ -27671,7 +27722,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balkhabul",
-      "label": "Balkhabul"
+      "label": "Balkha’bul"
     },
     {
       "name": "barabuul",
@@ -27683,11 +27734,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "beelymash",
-      "label": "BeelYmash"
+      "label": "Beel’Ymash"
     },
     {
       "name": "bhalevek",
-      "label": "BhaLevek"
+      "label": "Bha’Levek"
     },
     {
       "name": "bhurkhesch",
@@ -27699,19 +27750,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "brukhaklah",
-      "label": "BrukhaKlah"
-    },
-    {
-      "name": "chaikasht",
-      "label": "ChaiKashêt"
+      "label": "Brukha’Klah"
     },
     {
       "name": "chakhar",
-      "label": "ChaKhar"
+      "label": "Cha’Khar"
     },
     {
       "name": "chamuyan",
-      "label": "ChaMuyan"
+      "label": "Cha’Muyan"
+    },
+    {
+      "name": "chaikasht",
+      "label": "Chai’Kashêt"
     },
     {
       "name": "chuchathabomek",
@@ -27719,7 +27770,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "churchai",
-      "label": "Churchai"
+      "label": "Chur’chai"
     },
     {
       "name": "cthllanogog",
@@ -27779,7 +27830,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "fargyraff",
-      "label": "Fargyraff"
+      "label": "Fargy’raff"
     },
     {
       "name": "frazzaroth",
@@ -27787,7 +27838,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ghonchmur",
-      "label": "Ghonchmur"
+      "label": "Ghon’chmur"
     },
     {
       "name": "ghorong",
@@ -27803,7 +27854,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "glazmadraa",
-      "label": "Glazmadraa"
+      "label": "Glaz’madraa"
     },
     {
       "name": "gnarishajtumar",
@@ -27827,7 +27878,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "gratmalokath",
-      "label": "GratMalokath"
+      "label": "Grat’Malokath"
     },
     {
       "name": "gregorroth",
@@ -27855,11 +27906,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "hiaisaad",
-      "label": "HiaiSaad"
+      "label": "Hiai’Saad"
     },
     {
       "name": "hirrnirat",
-      "label": "HirrNirat"
+      "label": "Hirr’Nirat"
     },
     {
       "name": "iltapethundistapher",
@@ -27919,7 +27970,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "kharzoreel",
-      "label": "KharzOreel"
+      "label": "Kharz’Oreel"
     },
     {
       "name": "khashirroth",
@@ -27931,7 +27982,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "khidmakhabul",
-      "label": "Khidmakhabul"
+      "label": "Khidma’kha’bul"
     },
     {
       "name": "khuralthu",
@@ -27943,7 +27994,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "libaal",
-      "label": "Libaal"
+      "label": "Li’baal"
+    },
+    {
+      "name": "mahaytam",
+      "label": "Ma’Hay’Tam"
     },
     {
       "name": "mactans",
@@ -27958,16 +28013,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "label": "Madayraëel"
     },
     {
-      "name": "mahaytam",
-      "label": "MaHayTam"
-    },
-    {
       "name": "marukmethai",
       "label": "Maruk-Methai"
     },
     {
       "name": "mhekthagor",
-      "label": "MhekThagor"
+      "label": "Mhek’Thagor"
     },
     {
       "name": "mibogor",
@@ -27983,7 +28034,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nabpashakoth",
-      "label": "NabPashakoth"
+      "label": "Nab’Pashakoth"
     },
     {
       "name": "nakhatheth",
@@ -28015,7 +28066,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nudrudhaba",
-      "label": "NudruDhaba"
+      "label": "Nudru’Dhaba"
     },
     {
       "name": "nurumbaal",
@@ -28035,7 +28086,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pakramal",
-      "label": "PakRamal"
+      "label": "Pak’Ramal"
     },
     {
       "name": "passuth",
@@ -28047,11 +28098,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pryadha",
-      "label": "PryAdha"
+      "label": "Pry’Adha"
     },
     {
       "name": "pytkur",
-      "label": "PytKur"
+      "label": "Pyt’Kur"
     },
     {
       "name": "qasaar",
@@ -28063,7 +28114,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "quanoth",
-      "label": "QuAnoth"
+      "label": "Qu’Anoth"
     },
     {
       "name": "quitslinga",
@@ -28075,7 +28126,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "rasnafath",
-      "label": "RasNaFath"
+      "label": "Ras’NaFath"
     },
     {
       "name": "schurubaal",
@@ -28099,7 +28150,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "shzzzharr",
-      "label": "ShzzZharr"
+      "label": "Shzz’Zharr"
     },
     {
       "name": "sordul",
@@ -28119,7 +28170,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tahqili",
-      "label": "TahQiLi"
+      "label": "Tah’Qi’Li"
     },
     {
       "name": "taifelel",
@@ -28127,7 +28178,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tasgulgolin",
-      "label": "TasgulGolin"
+      "label": "Tasgul’Golin"
     },
     {
       "name": "thalon",
@@ -28143,7 +28194,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tjamakra",
-      "label": "TjaMakra"
+      "label": "Tja’Makra"
     },
     {
       "name": "tlaluc",
@@ -28195,15 +28246,15 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "uttaravha",
-      "label": "UttaraVha"
+      "label": "Uttara’Vha"
     },
     {
       "name": "uulrikh",
-      "label": "UulRikh"
+      "label": "Uul’Rikh"
     },
     {
       "name": "velmaayeth",
-      "label": "VelMaayeth"
+      "label": "Vel’Maayeth"
     },
     {
       "name": "vhatacheor",
@@ -28223,19 +28274,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yaryuraam",
-      "label": "YarYuraam"
+      "label": "Yar’Yuraam"
     },
     {
       "name": "yashnatam",
-      "label": "YashNatam"
+      "label": "Yash’Natam"
     },
     {
       "name": "yashoreel",
-      "label": "YashOreel"
+      "label": "Yash’Oreel"
     },
     {
       "name": "yelarizel",
-      "label": "YelArizel"
+      "label": "Yel’Arizel"
     },
     {
       "name": "yeolkhardas",
@@ -28243,11 +28294,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yexvragor",
-      "label": "YexVragor"
+      "label": "Yex’Vragor"
     },
     {
       "name": "yishazrhi",
-      "label": "YishAzrhi"
+      "label": "Yish’Azrhi"
     },
     {
       "name": "ylmadath",
@@ -28255,11 +28306,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yonahoh",
-      "label": "YoNahoh"
+      "label": "Yo’Nahoh"
     },
     {
       "name": "yougghatugythot",
-      "label": "Yougghatugythot"
+      "label": "Yo’ugghatugythot"
     },
     {
       "name": "ystphogorthu",
@@ -28271,7 +28322,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zazamotlgnakhyaa",
-      "label": "Zazamotlgnakhyaa"
+      "label": "Zazamotl’gnakhyaa"
     },
     {
       "name": "zhylwyraq",
@@ -28279,21 +28330,25 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zoghslot",
-      "label": "ZoghSlot"
+      "label": "Zogh’Slot"
     },
     {
       "name": "zuulodox",
-      "label": "Zuulodox"
+      "label": "Zuul’odox"
     },
     {
       "name": "zyrrashin",
-      "label": "ZyrraShin"
+      "label": "Zyrra’Shin"
     }
   ],
   "WahrerNameArray:D, N": [
     {
+      "name": "anycha",
+      "label": "A’Ny’Cha"
+    },
+    {
       "name": "abbalryghoq",
-      "label": "Abbalryghoq"
+      "label": "Ab’balryghoq"
     },
     {
       "name": "abysmaroth",
@@ -28321,7 +28376,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "amiketezoth",
-      "label": "AmIketezoth"
+      "label": "Am’Iketezoth"
     },
     {
       "name": "amrifas",
@@ -28330,10 +28385,6 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "amrychoth",
       "label": "Amrychoth"
-    },
-    {
-      "name": "anycha",
-      "label": "ANyCha"
     },
     {
       "name": "arakalbaum",
@@ -28353,7 +28404,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ashtasuul",
-      "label": "Ashtasuul"
+      "label": "Ashta’suul"
     },
     {
       "name": "assrael",
@@ -28365,23 +28416,23 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ateshseruhn",
-      "label": "AteshSeruhn"
+      "label": "Atesh’Seruhn"
     },
     {
       "name": "atuum",
       "label": "Atuum"
     },
     {
+      "name": "azkabil",
+      "label": "Az’Kabil"
+    },
+    {
       "name": "azamir",
       "label": "Azamir"
     },
     {
-      "name": "azkabil",
-      "label": "AzKabil"
-    },
-    {
       "name": "azzirtrathtok",
-      "label": "Azzir-Trathtok"
+      "label": "Azzir-Trath’tok"
     },
     {
       "name": "azzitai",
@@ -28389,7 +28440,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balirhiadh",
-      "label": "BalIrhiadh"
+      "label": "Bal’Irhiadh"
     },
     {
       "name": "balkabireth",
@@ -28397,7 +28448,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balkhabul",
-      "label": "Balkhabul"
+      "label": "Balkha’bul"
     },
     {
       "name": "barabuul",
@@ -28409,11 +28460,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "beelymash",
-      "label": "BeelYmash"
+      "label": "Beel’Ymash"
     },
     {
       "name": "bhalevek",
-      "label": "BhaLevek"
+      "label": "Bha’Levek"
     },
     {
       "name": "bhurkhesch",
@@ -28425,19 +28476,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "brukhaklah",
-      "label": "BrukhaKlah"
-    },
-    {
-      "name": "chaikasht",
-      "label": "ChaiKashêt"
+      "label": "Brukha’Klah"
     },
     {
       "name": "chakhar",
-      "label": "ChaKhar"
+      "label": "Cha’Khar"
     },
     {
       "name": "chamuyan",
-      "label": "ChaMuyan"
+      "label": "Cha’Muyan"
+    },
+    {
+      "name": "chaikasht",
+      "label": "Chai’Kashêt"
     },
     {
       "name": "chuchathabomek",
@@ -28445,7 +28496,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "churchai",
-      "label": "Churchai"
+      "label": "Chur’chai"
     },
     {
       "name": "cthllanogog",
@@ -28505,7 +28556,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "fargyraff",
-      "label": "Fargyraff"
+      "label": "Fargy’raff"
     },
     {
       "name": "frazzaroth",
@@ -28513,7 +28564,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ghonchmur",
-      "label": "Ghonchmur"
+      "label": "Ghon’chmur"
     },
     {
       "name": "ghorong",
@@ -28529,7 +28580,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "glazmadraa",
-      "label": "Glazmadraa"
+      "label": "Glaz’madraa"
     },
     {
       "name": "gnarishajtumar",
@@ -28553,7 +28604,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "gratmalokath",
-      "label": "GratMalokath"
+      "label": "Grat’Malokath"
     },
     {
       "name": "gregorroth",
@@ -28581,11 +28632,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "hiaisaad",
-      "label": "HiaiSaad"
+      "label": "Hiai’Saad"
     },
     {
       "name": "hirrnirat",
-      "label": "HirrNirat"
+      "label": "Hirr’Nirat"
     },
     {
       "name": "iltapethundistapher",
@@ -28645,7 +28696,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "kharzoreel",
-      "label": "KharzOreel"
+      "label": "Kharz’Oreel"
     },
     {
       "name": "khashirroth",
@@ -28657,7 +28708,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "khidmakhabul",
-      "label": "Khidmakhabul"
+      "label": "Khidma’kha’bul"
     },
     {
       "name": "khuralthu",
@@ -28669,7 +28720,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "libaal",
-      "label": "Libaal"
+      "label": "Li’baal"
+    },
+    {
+      "name": "mahaytam",
+      "label": "Ma’Hay’Tam"
     },
     {
       "name": "mactans",
@@ -28684,16 +28739,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "label": "Madayraëel"
     },
     {
-      "name": "mahaytam",
-      "label": "MaHayTam"
-    },
-    {
       "name": "marukmethai",
       "label": "Maruk-Methai"
     },
     {
       "name": "mhekthagor",
-      "label": "MhekThagor"
+      "label": "Mhek’Thagor"
     },
     {
       "name": "mibogor",
@@ -28709,7 +28760,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nabpashakoth",
-      "label": "NabPashakoth"
+      "label": "Nab’Pashakoth"
     },
     {
       "name": "nakhatheth",
@@ -28741,7 +28792,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nudrudhaba",
-      "label": "NudruDhaba"
+      "label": "Nudru’Dhaba"
     },
     {
       "name": "nurumbaal",
@@ -28761,7 +28812,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pakramal",
-      "label": "PakRamal"
+      "label": "Pak’Ramal"
     },
     {
       "name": "passuth",
@@ -28773,11 +28824,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pryadha",
-      "label": "PryAdha"
+      "label": "Pry’Adha"
     },
     {
       "name": "pytkur",
-      "label": "PytKur"
+      "label": "Pyt’Kur"
     },
     {
       "name": "qasaar",
@@ -28789,7 +28840,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "quanoth",
-      "label": "QuAnoth"
+      "label": "Qu’Anoth"
     },
     {
       "name": "quitslinga",
@@ -28801,7 +28852,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "rasnafath",
-      "label": "RasNaFath"
+      "label": "Ras’NaFath"
     },
     {
       "name": "schurubaal",
@@ -28825,7 +28876,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "shzzzharr",
-      "label": "ShzzZharr"
+      "label": "Shzz’Zharr"
     },
     {
       "name": "sordul",
@@ -28845,7 +28896,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tahqili",
-      "label": "TahQiLi"
+      "label": "Tah’Qi’Li"
     },
     {
       "name": "taifelel",
@@ -28853,7 +28904,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tasgulgolin",
-      "label": "TasgulGolin"
+      "label": "Tasgul’Golin"
     },
     {
       "name": "thalon",
@@ -28869,7 +28920,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tjamakra",
-      "label": "TjaMakra"
+      "label": "Tja’Makra"
     },
     {
       "name": "tlaluc",
@@ -28921,15 +28972,15 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "uttaravha",
-      "label": "UttaraVha"
+      "label": "Uttara’Vha"
     },
     {
       "name": "uulrikh",
-      "label": "UulRikh"
+      "label": "Uul’Rikh"
     },
     {
       "name": "velmaayeth",
-      "label": "VelMaayeth"
+      "label": "Vel’Maayeth"
     },
     {
       "name": "vhatacheor",
@@ -28949,19 +29000,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yaryuraam",
-      "label": "YarYuraam"
+      "label": "Yar’Yuraam"
     },
     {
       "name": "yashnatam",
-      "label": "YashNatam"
+      "label": "Yash’Natam"
     },
     {
       "name": "yashoreel",
-      "label": "YashOreel"
+      "label": "Yash’Oreel"
     },
     {
       "name": "yelarizel",
-      "label": "YelArizel"
+      "label": "Yel’Arizel"
     },
     {
       "name": "yeolkhardas",
@@ -28969,11 +29020,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yexvragor",
-      "label": "YexVragor"
+      "label": "Yex’Vragor"
     },
     {
       "name": "yishazrhi",
-      "label": "YishAzrhi"
+      "label": "Yish’Azrhi"
     },
     {
       "name": "ylmadath",
@@ -28981,11 +29032,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yonahoh",
-      "label": "YoNahoh"
+      "label": "Yo’Nahoh"
     },
     {
       "name": "yougghatugythot",
-      "label": "Yougghatugythot"
+      "label": "Yo’ugghatugythot"
     },
     {
       "name": "ystphogorthu",
@@ -28997,7 +29048,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zazamotlgnakhyaa",
-      "label": "Zazamotlgnakhyaa"
+      "label": "Zazamotl’gnakhyaa"
     },
     {
       "name": "zhylwyraq",
@@ -29005,21 +29056,25 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zoghslot",
-      "label": "ZoghSlot"
+      "label": "Zogh’Slot"
     },
     {
       "name": "zuulodox",
-      "label": "Zuulodox"
+      "label": "Zuul’odox"
     },
     {
       "name": "zyrrashin",
-      "label": "ZyrraShin"
+      "label": "Zyrra’Shin"
     }
   ],
   "WahrerNameArray:E, DN": [
     {
+      "name": "anycha",
+      "label": "A’Ny’Cha"
+    },
+    {
       "name": "abbalryghoq",
-      "label": "Abbalryghoq"
+      "label": "Ab’balryghoq"
     },
     {
       "name": "abysmaroth",
@@ -29047,7 +29102,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "amiketezoth",
-      "label": "AmIketezoth"
+      "label": "Am’Iketezoth"
     },
     {
       "name": "amrifas",
@@ -29056,10 +29111,6 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "amrychoth",
       "label": "Amrychoth"
-    },
-    {
-      "name": "anycha",
-      "label": "ANyCha"
     },
     {
       "name": "arakalbaum",
@@ -29079,7 +29130,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ashtasuul",
-      "label": "Ashtasuul"
+      "label": "Ashta’suul"
     },
     {
       "name": "assrael",
@@ -29091,23 +29142,23 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ateshseruhn",
-      "label": "AteshSeruhn"
+      "label": "Atesh’Seruhn"
     },
     {
       "name": "atuum",
       "label": "Atuum"
     },
     {
+      "name": "azkabil",
+      "label": "Az’Kabil"
+    },
+    {
       "name": "azamir",
       "label": "Azamir"
     },
     {
-      "name": "azkabil",
-      "label": "AzKabil"
-    },
-    {
       "name": "azzirtrathtok",
-      "label": "Azzir-Trathtok"
+      "label": "Azzir-Trath’tok"
     },
     {
       "name": "azzitai",
@@ -29115,7 +29166,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balirhiadh",
-      "label": "BalIrhiadh"
+      "label": "Bal’Irhiadh"
     },
     {
       "name": "balkabireth",
@@ -29123,7 +29174,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balkhabul",
-      "label": "Balkhabul"
+      "label": "Balkha’bul"
     },
     {
       "name": "barabuul",
@@ -29135,11 +29186,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "beelymash",
-      "label": "BeelYmash"
+      "label": "Beel’Ymash"
     },
     {
       "name": "bhalevek",
-      "label": "BhaLevek"
+      "label": "Bha’Levek"
     },
     {
       "name": "bhurkhesch",
@@ -29151,19 +29202,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "brukhaklah",
-      "label": "BrukhaKlah"
-    },
-    {
-      "name": "chaikasht",
-      "label": "ChaiKashêt"
+      "label": "Brukha’Klah"
     },
     {
       "name": "chakhar",
-      "label": "ChaKhar"
+      "label": "Cha’Khar"
     },
     {
       "name": "chamuyan",
-      "label": "ChaMuyan"
+      "label": "Cha’Muyan"
+    },
+    {
+      "name": "chaikasht",
+      "label": "Chai’Kashêt"
     },
     {
       "name": "chuchathabomek",
@@ -29171,7 +29222,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "churchai",
-      "label": "Churchai"
+      "label": "Chur’chai"
     },
     {
       "name": "cthllanogog",
@@ -29231,7 +29282,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "fargyraff",
-      "label": "Fargyraff"
+      "label": "Fargy’raff"
     },
     {
       "name": "frazzaroth",
@@ -29239,7 +29290,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ghonchmur",
-      "label": "Ghonchmur"
+      "label": "Ghon’chmur"
     },
     {
       "name": "ghorong",
@@ -29255,7 +29306,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "glazmadraa",
-      "label": "Glazmadraa"
+      "label": "Glaz’madraa"
     },
     {
       "name": "gnarishajtumar",
@@ -29279,7 +29330,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "gratmalokath",
-      "label": "GratMalokath"
+      "label": "Grat’Malokath"
     },
     {
       "name": "gregorroth",
@@ -29307,11 +29358,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "hiaisaad",
-      "label": "HiaiSaad"
+      "label": "Hiai’Saad"
     },
     {
       "name": "hirrnirat",
-      "label": "HirrNirat"
+      "label": "Hirr’Nirat"
     },
     {
       "name": "iltapethundistapher",
@@ -29371,7 +29422,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "kharzoreel",
-      "label": "KharzOreel"
+      "label": "Kharz’Oreel"
     },
     {
       "name": "khashirroth",
@@ -29383,7 +29434,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "khidmakhabul",
-      "label": "Khidmakhabul"
+      "label": "Khidma’kha’bul"
     },
     {
       "name": "khuralthu",
@@ -29395,7 +29446,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "libaal",
-      "label": "Libaal"
+      "label": "Li’baal"
+    },
+    {
+      "name": "mahaytam",
+      "label": "Ma’Hay’Tam"
     },
     {
       "name": "mactans",
@@ -29410,16 +29465,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "label": "Madayraëel"
     },
     {
-      "name": "mahaytam",
-      "label": "MaHayTam"
-    },
-    {
       "name": "marukmethai",
       "label": "Maruk-Methai"
     },
     {
       "name": "mhekthagor",
-      "label": "MhekThagor"
+      "label": "Mhek’Thagor"
     },
     {
       "name": "mibogor",
@@ -29435,7 +29486,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nabpashakoth",
-      "label": "NabPashakoth"
+      "label": "Nab’Pashakoth"
     },
     {
       "name": "nakhatheth",
@@ -29467,7 +29518,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nudrudhaba",
-      "label": "NudruDhaba"
+      "label": "Nudru’Dhaba"
     },
     {
       "name": "nurumbaal",
@@ -29487,7 +29538,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pakramal",
-      "label": "PakRamal"
+      "label": "Pak’Ramal"
     },
     {
       "name": "passuth",
@@ -29499,11 +29550,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pryadha",
-      "label": "PryAdha"
+      "label": "Pry’Adha"
     },
     {
       "name": "pytkur",
-      "label": "PytKur"
+      "label": "Pyt’Kur"
     },
     {
       "name": "qasaar",
@@ -29515,7 +29566,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "quanoth",
-      "label": "QuAnoth"
+      "label": "Qu’Anoth"
     },
     {
       "name": "quitslinga",
@@ -29527,7 +29578,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "rasnafath",
-      "label": "RasNaFath"
+      "label": "Ras’NaFath"
     },
     {
       "name": "schurubaal",
@@ -29551,7 +29602,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "shzzzharr",
-      "label": "ShzzZharr"
+      "label": "Shzz’Zharr"
     },
     {
       "name": "sordul",
@@ -29571,7 +29622,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tahqili",
-      "label": "TahQiLi"
+      "label": "Tah’Qi’Li"
     },
     {
       "name": "taifelel",
@@ -29579,7 +29630,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tasgulgolin",
-      "label": "TasgulGolin"
+      "label": "Tasgul’Golin"
     },
     {
       "name": "thalon",
@@ -29595,7 +29646,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tjamakra",
-      "label": "TjaMakra"
+      "label": "Tja’Makra"
     },
     {
       "name": "tlaluc",
@@ -29647,15 +29698,15 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "uttaravha",
-      "label": "UttaraVha"
+      "label": "Uttara’Vha"
     },
     {
       "name": "uulrikh",
-      "label": "UulRikh"
+      "label": "Uul’Rikh"
     },
     {
       "name": "velmaayeth",
-      "label": "VelMaayeth"
+      "label": "Vel’Maayeth"
     },
     {
       "name": "vhatacheor",
@@ -29675,19 +29726,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yaryuraam",
-      "label": "YarYuraam"
+      "label": "Yar’Yuraam"
     },
     {
       "name": "yashnatam",
-      "label": "YashNatam"
+      "label": "Yash’Natam"
     },
     {
       "name": "yashoreel",
-      "label": "YashOreel"
+      "label": "Yash’Oreel"
     },
     {
       "name": "yelarizel",
-      "label": "YelArizel"
+      "label": "Yel’Arizel"
     },
     {
       "name": "yeolkhardas",
@@ -29695,11 +29746,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yexvragor",
-      "label": "YexVragor"
+      "label": "Yex’Vragor"
     },
     {
       "name": "yishazrhi",
-      "label": "YishAzrhi"
+      "label": "Yish’Azrhi"
     },
     {
       "name": "ylmadath",
@@ -29707,11 +29758,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yonahoh",
-      "label": "YoNahoh"
+      "label": "Yo’Nahoh"
     },
     {
       "name": "yougghatugythot",
-      "label": "Yougghatugythot"
+      "label": "Yo’ugghatugythot"
     },
     {
       "name": "ystphogorthu",
@@ -29723,7 +29774,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zazamotlgnakhyaa",
-      "label": "Zazamotlgnakhyaa"
+      "label": "Zazamotl’gnakhyaa"
     },
     {
       "name": "zhylwyraq",
@@ -29731,21 +29782,25 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zoghslot",
-      "label": "ZoghSlot"
+      "label": "Zogh’Slot"
     },
     {
       "name": "zuulodox",
-      "label": "Zuulodox"
+      "label": "Zuul’odox"
     },
     {
       "name": "zyrrashin",
-      "label": "ZyrraShin"
+      "label": "Zyrra’Shin"
     }
   ],
   "WahrerNameArray:E, EG": [
     {
+      "name": "anycha",
+      "label": "A’Ny’Cha"
+    },
+    {
       "name": "abbalryghoq",
-      "label": "Abbalryghoq"
+      "label": "Ab’balryghoq"
     },
     {
       "name": "abysmaroth",
@@ -29773,7 +29828,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "amiketezoth",
-      "label": "AmIketezoth"
+      "label": "Am’Iketezoth"
     },
     {
       "name": "amrifas",
@@ -29782,10 +29837,6 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "amrychoth",
       "label": "Amrychoth"
-    },
-    {
-      "name": "anycha",
-      "label": "ANyCha"
     },
     {
       "name": "arakalbaum",
@@ -29805,7 +29856,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ashtasuul",
-      "label": "Ashtasuul"
+      "label": "Ashta’suul"
     },
     {
       "name": "assrael",
@@ -29817,23 +29868,23 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ateshseruhn",
-      "label": "AteshSeruhn"
+      "label": "Atesh’Seruhn"
     },
     {
       "name": "atuum",
       "label": "Atuum"
     },
     {
+      "name": "azkabil",
+      "label": "Az’Kabil"
+    },
+    {
       "name": "azamir",
       "label": "Azamir"
     },
     {
-      "name": "azkabil",
-      "label": "AzKabil"
-    },
-    {
       "name": "azzirtrathtok",
-      "label": "Azzir-Trathtok"
+      "label": "Azzir-Trath’tok"
     },
     {
       "name": "azzitai",
@@ -29841,7 +29892,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balirhiadh",
-      "label": "BalIrhiadh"
+      "label": "Bal’Irhiadh"
     },
     {
       "name": "balkabireth",
@@ -29849,7 +29900,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balkhabul",
-      "label": "Balkhabul"
+      "label": "Balkha’bul"
     },
     {
       "name": "barabuul",
@@ -29861,11 +29912,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "beelymash",
-      "label": "BeelYmash"
+      "label": "Beel’Ymash"
     },
     {
       "name": "bhalevek",
-      "label": "BhaLevek"
+      "label": "Bha’Levek"
     },
     {
       "name": "bhurkhesch",
@@ -29877,19 +29928,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "brukhaklah",
-      "label": "BrukhaKlah"
-    },
-    {
-      "name": "chaikasht",
-      "label": "ChaiKashêt"
+      "label": "Brukha’Klah"
     },
     {
       "name": "chakhar",
-      "label": "ChaKhar"
+      "label": "Cha’Khar"
     },
     {
       "name": "chamuyan",
-      "label": "ChaMuyan"
+      "label": "Cha’Muyan"
+    },
+    {
+      "name": "chaikasht",
+      "label": "Chai’Kashêt"
     },
     {
       "name": "chuchathabomek",
@@ -29897,7 +29948,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "churchai",
-      "label": "Churchai"
+      "label": "Chur’chai"
     },
     {
       "name": "cthllanogog",
@@ -29957,7 +30008,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "fargyraff",
-      "label": "Fargyraff"
+      "label": "Fargy’raff"
     },
     {
       "name": "frazzaroth",
@@ -29965,7 +30016,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ghonchmur",
-      "label": "Ghonchmur"
+      "label": "Ghon’chmur"
     },
     {
       "name": "ghorong",
@@ -29981,7 +30032,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "glazmadraa",
-      "label": "Glazmadraa"
+      "label": "Glaz’madraa"
     },
     {
       "name": "gnarishajtumar",
@@ -30005,7 +30056,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "gratmalokath",
-      "label": "GratMalokath"
+      "label": "Grat’Malokath"
     },
     {
       "name": "gregorroth",
@@ -30033,11 +30084,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "hiaisaad",
-      "label": "HiaiSaad"
+      "label": "Hiai’Saad"
     },
     {
       "name": "hirrnirat",
-      "label": "HirrNirat"
+      "label": "Hirr’Nirat"
     },
     {
       "name": "iltapethundistapher",
@@ -30097,7 +30148,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "kharzoreel",
-      "label": "KharzOreel"
+      "label": "Kharz’Oreel"
     },
     {
       "name": "khashirroth",
@@ -30109,7 +30160,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "khidmakhabul",
-      "label": "Khidmakhabul"
+      "label": "Khidma’kha’bul"
     },
     {
       "name": "khuralthu",
@@ -30121,7 +30172,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "libaal",
-      "label": "Libaal"
+      "label": "Li’baal"
+    },
+    {
+      "name": "mahaytam",
+      "label": "Ma’Hay’Tam"
     },
     {
       "name": "mactans",
@@ -30136,16 +30191,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "label": "Madayraëel"
     },
     {
-      "name": "mahaytam",
-      "label": "MaHayTam"
-    },
-    {
       "name": "marukmethai",
       "label": "Maruk-Methai"
     },
     {
       "name": "mhekthagor",
-      "label": "MhekThagor"
+      "label": "Mhek’Thagor"
     },
     {
       "name": "mibogor",
@@ -30161,7 +30212,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nabpashakoth",
-      "label": "NabPashakoth"
+      "label": "Nab’Pashakoth"
     },
     {
       "name": "nakhatheth",
@@ -30193,7 +30244,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nudrudhaba",
-      "label": "NudruDhaba"
+      "label": "Nudru’Dhaba"
     },
     {
       "name": "nurumbaal",
@@ -30213,7 +30264,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pakramal",
-      "label": "PakRamal"
+      "label": "Pak’Ramal"
     },
     {
       "name": "passuth",
@@ -30225,11 +30276,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pryadha",
-      "label": "PryAdha"
+      "label": "Pry’Adha"
     },
     {
       "name": "pytkur",
-      "label": "PytKur"
+      "label": "Pyt’Kur"
     },
     {
       "name": "qasaar",
@@ -30241,7 +30292,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "quanoth",
-      "label": "QuAnoth"
+      "label": "Qu’Anoth"
     },
     {
       "name": "quitslinga",
@@ -30253,7 +30304,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "rasnafath",
-      "label": "RasNaFath"
+      "label": "Ras’NaFath"
     },
     {
       "name": "schurubaal",
@@ -30277,7 +30328,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "shzzzharr",
-      "label": "ShzzZharr"
+      "label": "Shzz’Zharr"
     },
     {
       "name": "sordul",
@@ -30297,7 +30348,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tahqili",
-      "label": "TahQiLi"
+      "label": "Tah’Qi’Li"
     },
     {
       "name": "taifelel",
@@ -30305,7 +30356,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tasgulgolin",
-      "label": "TasgulGolin"
+      "label": "Tasgul’Golin"
     },
     {
       "name": "thalon",
@@ -30321,7 +30372,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tjamakra",
-      "label": "TjaMakra"
+      "label": "Tja’Makra"
     },
     {
       "name": "tlaluc",
@@ -30373,15 +30424,15 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "uttaravha",
-      "label": "UttaraVha"
+      "label": "Uttara’Vha"
     },
     {
       "name": "uulrikh",
-      "label": "UulRikh"
+      "label": "Uul’Rikh"
     },
     {
       "name": "velmaayeth",
-      "label": "VelMaayeth"
+      "label": "Vel’Maayeth"
     },
     {
       "name": "vhatacheor",
@@ -30401,19 +30452,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yaryuraam",
-      "label": "YarYuraam"
+      "label": "Yar’Yuraam"
     },
     {
       "name": "yashnatam",
-      "label": "YashNatam"
+      "label": "Yash’Natam"
     },
     {
       "name": "yashoreel",
-      "label": "YashOreel"
+      "label": "Yash’Oreel"
     },
     {
       "name": "yelarizel",
-      "label": "YelArizel"
+      "label": "Yel’Arizel"
     },
     {
       "name": "yeolkhardas",
@@ -30421,11 +30472,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yexvragor",
-      "label": "YexVragor"
+      "label": "Yex’Vragor"
     },
     {
       "name": "yishazrhi",
-      "label": "YishAzrhi"
+      "label": "Yish’Azrhi"
     },
     {
       "name": "ylmadath",
@@ -30433,11 +30484,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yonahoh",
-      "label": "YoNahoh"
+      "label": "Yo’Nahoh"
     },
     {
       "name": "yougghatugythot",
-      "label": "Yougghatugythot"
+      "label": "Yo’ugghatugythot"
     },
     {
       "name": "ystphogorthu",
@@ -30449,7 +30500,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zazamotlgnakhyaa",
-      "label": "Zazamotlgnakhyaa"
+      "label": "Zazamotl’gnakhyaa"
     },
     {
       "name": "zhylwyraq",
@@ -30457,21 +30508,25 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zoghslot",
-      "label": "ZoghSlot"
+      "label": "Zogh’Slot"
     },
     {
       "name": "zuulodox",
-      "label": "Zuulodox"
+      "label": "Zuul’odox"
     },
     {
       "name": "zyrrashin",
-      "label": "ZyrraShin"
+      "label": "Zyrra’Shin"
     }
   ],
   "WahrerNameArray:E, EM": [
     {
+      "name": "anycha",
+      "label": "A’Ny’Cha"
+    },
+    {
       "name": "abbalryghoq",
-      "label": "Abbalryghoq"
+      "label": "Ab’balryghoq"
     },
     {
       "name": "abysmaroth",
@@ -30499,7 +30554,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "amiketezoth",
-      "label": "AmIketezoth"
+      "label": "Am’Iketezoth"
     },
     {
       "name": "amrifas",
@@ -30508,10 +30563,6 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "amrychoth",
       "label": "Amrychoth"
-    },
-    {
-      "name": "anycha",
-      "label": "ANyCha"
     },
     {
       "name": "arakalbaum",
@@ -30531,7 +30582,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ashtasuul",
-      "label": "Ashtasuul"
+      "label": "Ashta’suul"
     },
     {
       "name": "assrael",
@@ -30543,23 +30594,23 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ateshseruhn",
-      "label": "AteshSeruhn"
+      "label": "Atesh’Seruhn"
     },
     {
       "name": "atuum",
       "label": "Atuum"
     },
     {
+      "name": "azkabil",
+      "label": "Az’Kabil"
+    },
+    {
       "name": "azamir",
       "label": "Azamir"
     },
     {
-      "name": "azkabil",
-      "label": "AzKabil"
-    },
-    {
       "name": "azzirtrathtok",
-      "label": "Azzir-Trathtok"
+      "label": "Azzir-Trath’tok"
     },
     {
       "name": "azzitai",
@@ -30567,7 +30618,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balirhiadh",
-      "label": "BalIrhiadh"
+      "label": "Bal’Irhiadh"
     },
     {
       "name": "balkabireth",
@@ -30575,7 +30626,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "balkhabul",
-      "label": "Balkhabul"
+      "label": "Balkha’bul"
     },
     {
       "name": "barabuul",
@@ -30587,11 +30638,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "beelymash",
-      "label": "BeelYmash"
+      "label": "Beel’Ymash"
     },
     {
       "name": "bhalevek",
-      "label": "BhaLevek"
+      "label": "Bha’Levek"
     },
     {
       "name": "bhurkhesch",
@@ -30603,19 +30654,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "brukhaklah",
-      "label": "BrukhaKlah"
-    },
-    {
-      "name": "chaikasht",
-      "label": "ChaiKashêt"
+      "label": "Brukha’Klah"
     },
     {
       "name": "chakhar",
-      "label": "ChaKhar"
+      "label": "Cha’Khar"
     },
     {
       "name": "chamuyan",
-      "label": "ChaMuyan"
+      "label": "Cha’Muyan"
+    },
+    {
+      "name": "chaikasht",
+      "label": "Chai’Kashêt"
     },
     {
       "name": "chuchathabomek",
@@ -30623,7 +30674,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "churchai",
-      "label": "Churchai"
+      "label": "Chur’chai"
     },
     {
       "name": "cthllanogog",
@@ -30683,7 +30734,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "fargyraff",
-      "label": "Fargyraff"
+      "label": "Fargy’raff"
     },
     {
       "name": "frazzaroth",
@@ -30691,7 +30742,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ghonchmur",
-      "label": "Ghonchmur"
+      "label": "Ghon’chmur"
     },
     {
       "name": "ghorong",
@@ -30707,7 +30758,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "glazmadraa",
-      "label": "Glazmadraa"
+      "label": "Glaz’madraa"
     },
     {
       "name": "gnarishajtumar",
@@ -30731,7 +30782,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "gratmalokath",
-      "label": "GratMalokath"
+      "label": "Grat’Malokath"
     },
     {
       "name": "gregorroth",
@@ -30759,11 +30810,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "hiaisaad",
-      "label": "HiaiSaad"
+      "label": "Hiai’Saad"
     },
     {
       "name": "hirrnirat",
-      "label": "HirrNirat"
+      "label": "Hirr’Nirat"
     },
     {
       "name": "iltapethundistapher",
@@ -30823,7 +30874,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "kharzoreel",
-      "label": "KharzOreel"
+      "label": "Kharz’Oreel"
     },
     {
       "name": "khashirroth",
@@ -30835,7 +30886,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "khidmakhabul",
-      "label": "Khidmakhabul"
+      "label": "Khidma’kha’bul"
     },
     {
       "name": "khuralthu",
@@ -30847,7 +30898,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "libaal",
-      "label": "Libaal"
+      "label": "Li’baal"
+    },
+    {
+      "name": "mahaytam",
+      "label": "Ma’Hay’Tam"
     },
     {
       "name": "mactans",
@@ -30862,16 +30917,12 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "label": "Madayraëel"
     },
     {
-      "name": "mahaytam",
-      "label": "MaHayTam"
-    },
-    {
       "name": "marukmethai",
       "label": "Maruk-Methai"
     },
     {
       "name": "mhekthagor",
-      "label": "MhekThagor"
+      "label": "Mhek’Thagor"
     },
     {
       "name": "mibogor",
@@ -30887,7 +30938,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nabpashakoth",
-      "label": "NabPashakoth"
+      "label": "Nab’Pashakoth"
     },
     {
       "name": "nakhatheth",
@@ -30919,7 +30970,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "nudrudhaba",
-      "label": "NudruDhaba"
+      "label": "Nudru’Dhaba"
     },
     {
       "name": "nurumbaal",
@@ -30939,7 +30990,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pakramal",
-      "label": "PakRamal"
+      "label": "Pak’Ramal"
     },
     {
       "name": "passuth",
@@ -30951,11 +31002,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "pryadha",
-      "label": "PryAdha"
+      "label": "Pry’Adha"
     },
     {
       "name": "pytkur",
-      "label": "PytKur"
+      "label": "Pyt’Kur"
     },
     {
       "name": "qasaar",
@@ -30967,7 +31018,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "quanoth",
-      "label": "QuAnoth"
+      "label": "Qu’Anoth"
     },
     {
       "name": "quitslinga",
@@ -30979,7 +31030,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "rasnafath",
-      "label": "RasNaFath"
+      "label": "Ras’NaFath"
     },
     {
       "name": "schurubaal",
@@ -31003,7 +31054,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "shzzzharr",
-      "label": "ShzzZharr"
+      "label": "Shzz’Zharr"
     },
     {
       "name": "sordul",
@@ -31023,7 +31074,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tahqili",
-      "label": "TahQiLi"
+      "label": "Tah’Qi’Li"
     },
     {
       "name": "taifelel",
@@ -31031,7 +31082,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tasgulgolin",
-      "label": "TasgulGolin"
+      "label": "Tasgul’Golin"
     },
     {
       "name": "thalon",
@@ -31047,7 +31098,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "tjamakra",
-      "label": "TjaMakra"
+      "label": "Tja’Makra"
     },
     {
       "name": "tlaluc",
@@ -31099,15 +31150,15 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "uttaravha",
-      "label": "UttaraVha"
+      "label": "Uttara’Vha"
     },
     {
       "name": "uulrikh",
-      "label": "UulRikh"
+      "label": "Uul’Rikh"
     },
     {
       "name": "velmaayeth",
-      "label": "VelMaayeth"
+      "label": "Vel’Maayeth"
     },
     {
       "name": "vhatacheor",
@@ -31127,19 +31178,19 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yaryuraam",
-      "label": "YarYuraam"
+      "label": "Yar’Yuraam"
     },
     {
       "name": "yashnatam",
-      "label": "YashNatam"
+      "label": "Yash’Natam"
     },
     {
       "name": "yashoreel",
-      "label": "YashOreel"
+      "label": "Yash’Oreel"
     },
     {
       "name": "yelarizel",
-      "label": "YelArizel"
+      "label": "Yel’Arizel"
     },
     {
       "name": "yeolkhardas",
@@ -31147,11 +31198,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yexvragor",
-      "label": "YexVragor"
+      "label": "Yex’Vragor"
     },
     {
       "name": "yishazrhi",
-      "label": "YishAzrhi"
+      "label": "Yish’Azrhi"
     },
     {
       "name": "ylmadath",
@@ -31159,11 +31210,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "yonahoh",
-      "label": "YoNahoh"
+      "label": "Yo’Nahoh"
     },
     {
       "name": "yougghatugythot",
-      "label": "Yougghatugythot"
+      "label": "Yo’ugghatugythot"
     },
     {
       "name": "ystphogorthu",
@@ -31175,7 +31226,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zazamotlgnakhyaa",
-      "label": "Zazamotlgnakhyaa"
+      "label": "Zazamotl’gnakhyaa"
     },
     {
       "name": "zhylwyraq",
@@ -31183,15 +31234,15 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zoghslot",
-      "label": "ZoghSlot"
+      "label": "Zogh’Slot"
     },
     {
       "name": "zuulodox",
-      "label": "Zuulodox"
+      "label": "Zuul’odox"
     },
     {
       "name": "zyrrashin",
-      "label": "ZyrraShin"
+      "label": "Zyrra’Shin"
     }
   ],
   "WesenArray:Nachteil": [
@@ -31289,11 +31340,11 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "achazrhavonksirkuir",
-      "label": "Achaz-Rha von KsirKuir"
+      "label": "Achaz-Rha von Ksir’Kuir"
     },
     {
       "name": "akrrtzr",
-      "label": "AkrrTzr"
+      "label": "Akrr’Tzr"
     },
     {
       "name": "albernischekuesteinseln",
@@ -31365,7 +31416,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "chirtsa",
-      "label": "ChiRtsa"
+      "label": "Chi’Rtsa"
     },
     {
       "name": "chriazimxxiu",
@@ -31373,7 +31424,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ctkissrr",
-      "label": "CtkiSsrr"
+      "label": "Ctki’Ssrr"
     },
     {
       "name": "daemmerberge",
@@ -31509,23 +31560,23 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "kasamutulusholzbearbeitung",
-      "label": "KasamUtulus (Holzbearbeitung)"
+      "label": "Kasam’Utulus (Holzbearbeitung)"
     },
     {
       "name": "kasamutuluslederbearbeitung",
-      "label": "KasamUtulus (Lederbearbeitung)"
+      "label": "Kasam’Utulus (Lederbearbeitung)"
     },
     {
       "name": "kasamutulusmetallbearbeitung",
-      "label": "KasamUtulus (Metallbearbeitung)"
+      "label": "Kasam’Utulus (Metallbearbeitung)"
     },
     {
       "name": "kasamutulussteinbearbeitung",
-      "label": "KasamUtulus (Steinbearbeitung)"
+      "label": "Kasam’Utulus (Steinbearbeitung)"
     },
     {
       "name": "kasamutulusstoffbearbeitung",
-      "label": "KasamUtulus (Stoffbearbeitung)"
+      "label": "Kasam’Utulus (Stoffbearbeitung)"
     },
     {
       "name": "kekewanaq",
@@ -31565,7 +31616,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "kyshnt",
-      "label": "Kyshnt"
+      "label": "Kyshn’t"
     },
     {
       "name": "mark",
@@ -31616,6 +31667,10 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "label": "Novadis außerhalb des realen Kalifats"
     },
     {
+      "name": "oshr",
+      "label": "O’shr"
+    },
+    {
       "name": "oberfluren",
       "label": "Oberfluren"
     },
@@ -31650,10 +31705,6 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "orkschaedelsteppe",
       "label": "Orkschädelsteppe"
-    },
-    {
-      "name": "oshr",
-      "label": "Oshr"
     },
     {
       "name": "oestlicheechsensuempfe",
@@ -31693,7 +31744,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "rrimkursar",
-      "label": "RrimKUr Sar"
+      "label": "Rrim’K’Ur Sar"
     },
     {
       "name": "seenland",
@@ -32005,27 +32056,27 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "ymrysztarh",
-      "label": "YmryszTarh"
+      "label": "Ymrysz’Tarh"
     },
     {
       "name": "zanschjrrholzbearbeitung",
-      "label": "ZanschJrr (Holzbearbeitung)"
+      "label": "Zansch’Jrr (Holzbearbeitung)"
     },
     {
       "name": "zanschjrrlederbearbeitung",
-      "label": "ZanschJrr (Lederbearbeitung)"
+      "label": "Zansch’Jrr (Lederbearbeitung)"
     },
     {
       "name": "zanschjrrmetallbearbeitung",
-      "label": "ZanschJrr (Metallbearbeitung)"
+      "label": "Zansch’Jrr (Metallbearbeitung)"
     },
     {
       "name": "zanschjrrsteinbearbeitung",
-      "label": "ZanschJrr (Steinbearbeitung)"
+      "label": "Zansch’Jrr (Steinbearbeitung)"
     },
     {
       "name": "zanschjrrstoffbearbeitung",
-      "label": "ZanschJrr (Stoffbearbeitung)"
+      "label": "Zansch’Jrr (Stoffbearbeitung)"
     },
     {
       "name": "zarrsi",
@@ -32045,7 +32096,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "zzaastrrhan",
-      "label": "ZzaAstrrhan"
+      "label": "Zza’Astrrhan"
     },
     {
       "name": "zzszz",
@@ -40933,7 +40984,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "hassauf",
-      "label": "Hass auf "
+      "label": "Hass auf …"
     },
     {
       "name": "hausarrest",
@@ -43113,7 +43164,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "scholarinderhalledererleuchtungzualanfa",
-      "label": "Scholar:in der Halle der Erleuchtung zu AlAnfa"
+      "label": "Scholar:in der Halle der Erleuchtung zu Al’Anfa"
     },
     {
       "name": "scholarinderhalledermachtzulowangen",
@@ -43253,7 +43304,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "scholarindeshalibabulketab",
-      "label": "Scholar:in des Halib abul Ketab"
+      "label": "Scholar:in des Halib abu’l Ketab"
     },
     {
       "name": "scholarindeshesindiuslichtblick",
@@ -43325,7 +43376,7 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     },
     {
       "name": "sexualscholarinausalanfa",
-      "label": "Sexualscholar:in aus AlAnfa"
+      "label": "Sexualscholar:in aus Al’Anfa"
     },
     {
       "name": "sexualscholarinausengasal",
@@ -43534,6 +43585,18 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
       "name": "tastsinn",
       "label": "Tastsinn",
       "cost": -2
+    }
+  ],
+  "FuchsArray": [
+    {
+      "name": "allgemein",
+      "label": "Allgemein",
+      "cost": 3
+    },
+    {
+      "name": "regional",
+      "label": "Regional",
+      "cost": 1
     }
   ],
   "VorstellungArray": [

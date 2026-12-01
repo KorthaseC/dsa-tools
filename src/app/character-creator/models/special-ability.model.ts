@@ -48,12 +48,9 @@ export interface SpecialAbility extends NamedEntry {
   /** AP for each tier (from the PDF, `costLevels[i]` = tier i+1). Present ⇔ leveled combat/other SF whose
    *  tiers are bought cumulatively (Finte 15/20/25); effective cost = sum of `costLevels[0..lvl-1]`. */
   costLevels?: number[];
-  /** Verbatim "Voraussetzungen:" rule text from the PDF (narrative conditions, e.g. "Leiteigenschaft der Tradition 13"). */
-  prerequisiteText?: string;
-  /** Structured, machine-checkable prerequisites (parsed at build time from prerequisiteText). */
+  /** Structured, machine-checkable prerequisites, parsed at build time from the PDF "Voraussetzungen:"
+   *  prose. Neither that prose nor the "Regel:" text is shipped (copyright); the rule text lives behind `url`. */
   requirements?: Requirement[];
-  /** Verbatim effect/rule text from the PDF "Regel:" prose (the part before "Voraussetzungen:"), for display. */
-  effectText?: string;
   /** For style SFs: labels of the extended abilities this style grants (cross-match for "passende(r) …stil"). */
   styleGrants?: string[];
   /** Gender name variants (male/female) — lets a gendered profession grant resolve to this gender-neutral label. */

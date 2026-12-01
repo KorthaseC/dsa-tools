@@ -2926,7 +2926,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "chrssirssrpriesterin",
-    "label": "Chr…Ssir…Ssr-Priester:in",
+    "label": "Chr’Ssir’Ssr-Priester:in",
     "category": "karmal",
     "subType": "Achaz",
     "apCost": 371,
@@ -2945,10 +2945,10 @@ export const ALL_PROFESSIONS: Profession[] = [
     "karmalSpecialAbilities": [
       {
         "label": "Tradition",
-        "param": "Chr…Ssir…Ssr-Kult"
+        "param": "Chr’Ssir’Ssr-Kult"
       }
     ],
-    "tradition": "Chr…Ssir…Ssr-Kult",
+    "tradition": "Chr’Ssir’Ssr-Kult",
     "languageGrants": [
       {
         "label": "Sprache (oder Schrift)",
@@ -6607,7 +6607,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "hszintpriesterin",
-    "label": "H…Szint-Priester:in",
+    "label": "H’Szint-Priester:in",
     "category": "karmal",
     "subType": "Achaz",
     "apCost": 313,
@@ -6626,10 +6626,10 @@ export const ALL_PROFESSIONS: Profession[] = [
     "karmalSpecialAbilities": [
       {
         "label": "Tradition",
-        "param": "H…Szint-Kult"
+        "param": "H’Szint-Kult"
       }
     ],
-    "tradition": "H…Szint-Kult",
+    "tradition": "H’Szint-Kult",
     "languageGrants": [
       {
         "label": "Sprache 1",
@@ -40597,7 +40597,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "gildenlosermagierinhalibabulketababenteurerin",
-    "label": "Gildenlose:r Magier:in (Halib abu…l Ketab, Abenteurer:in)",
+    "label": "Gildenlose:r Magier:in (Halib abu’l Ketab, Abenteurer:in)",
     "category": "magic",
     "subType": "Magier:in (Gildenlos)",
     "apCost": 255,
@@ -40617,7 +40617,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Zauberstil: (Stil)",
-        "param": "Scholar des Halib abu…l Ketab"
+        "param": "Scholar des Halib abu’l Ketab"
       }
     ],
     "karmalSpecialAbilities": [],
@@ -40749,7 +40749,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "gildenlosermagierinhalibabulketabmephisto",
-    "label": "Gildenlose:r Magier:in (Halib abu…l Ketab, Mephisto)",
+    "label": "Gildenlose:r Magier:in (Halib abu’l Ketab, Mephisto)",
     "category": "magic",
     "subType": "Magier:in (Gildenlos)",
     "apCost": 278,
@@ -40769,7 +40769,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Zauberstil: (Stil)",
-        "param": "Scholar des Halib abul…Ketab"
+        "param": "Scholar des Halib abul’Ketab"
       }
     ],
     "karmalSpecialAbilities": [],
@@ -40921,7 +40921,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "gildenlosermagierinhalibabulketabpyromantin",
-    "label": "Gildenlose:r Magier:in (Halib abu…l Ketab, Pyromant:in)",
+    "label": "Gildenlose:r Magier:in (Halib abu’l Ketab, Pyromant:in)",
     "category": "magic",
     "subType": "Magier:in (Gildenlos)",
     "apCost": 240,
@@ -40941,7 +40941,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Zauberstil: (Stil)",
-        "param": "Scholar des Halib abu…l Ketab"
+        "param": "Scholar des Halib abu’l Ketab"
       }
     ],
     "karmalSpecialAbilities": [],
@@ -41065,7 +41065,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "gildenlosermagierinhalibabulketab",
-    "label": "Gildenlose:r Magier:in (Halib abu…l Ketab)",
+    "label": "Gildenlose:r Magier:in (Halib abu’l Ketab)",
     "category": "magic",
     "subType": "Magier:in (Gildenlos)",
     "apCost": 240,
@@ -41085,7 +41085,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Zauberstil: (Stil)",
-        "param": "Scholar des Halib abu…l Ketab"
+        "param": "Scholar des Halib abu’l Ketab"
       }
     ],
     "karmalSpecialAbilities": [],
@@ -74571,7 +74571,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Ortskenntnis",
-        "param": "Al…Anfa: Universitätsviertel"
+        "param": "Al’Anfa: Universitätsviertel"
       }
     ],
     "combatSpecialAbilities": [],
@@ -74588,7 +74588,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Zauberstil: (Stil)",
-        "param": "Scholar der Halle der Erleuchtung zu Al…Anfa"
+        "param": "Scholar der Halle der Erleuchtung zu Al’Anfa"
       }
     ],
     "karmalSpecialAbilities": [],
@@ -74832,7 +74832,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Ortskenntnis",
-        "param": "Al…Anfa: Universitätsviertel"
+        "param": "Al’Anfa: Universitätsviertel"
       }
     ],
     "combatSpecialAbilities": [],
@@ -76228,7 +76228,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "mudrannura",
-    "label": "Mudran…Nur:a",
+    "label": "Mudran’Nur:a",
     "category": "magic",
     "subType": "Animist:in",
     "apCost": 355,
@@ -76244,11 +76244,11 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Tradition",
-        "param": "Animisten: Mudran…Nuriq"
+        "param": "Animisten: Mudran’Nuriq"
       }
     ],
     "karmalSpecialAbilities": [],
-    "tradition": "Animisten: Mudran…Nuriq",
+    "tradition": "Animisten: Mudran’Nuriq",
     "languageGrants": [
       {
         "label": "Sprache 1",
@@ -86757,7 +86757,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "schwarzmagierinalanfahalledererleuchtungleibmagierin",
-    "label": "Schwarzmagier:in (Al…Anfa: Halle der Erleuchtung, Leibmagier:in)",
+    "label": "Schwarzmagier:in (Al’Anfa: Halle der Erleuchtung, Leibmagier:in)",
     "category": "magic",
     "subType": "Magier:in (Schwarze Gilde)",
     "apCost": 349,
@@ -86777,7 +86777,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Zauberstil: (Stil)",
-        "param": "Scholar der Halle der Erleuchtung zu Al…Anfa"
+        "param": "Scholar der Halle der Erleuchtung zu Al’Anfa"
       }
     ],
     "karmalSpecialAbilities": [],
@@ -86974,7 +86974,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "schwarzmagierinalanfahalledererleuchtungseekrieg",
-    "label": "Schwarzmagier:in (Al…Anfa: Halle der Erleuchtung, Seekrieg)",
+    "label": "Schwarzmagier:in (Al’Anfa: Halle der Erleuchtung, Seekrieg)",
     "category": "magic",
     "subType": "Magier:in (Schwarze Gilde)",
     "apCost": 342,
@@ -86994,7 +86994,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Zauberstil: (Stil)",
-        "param": "Scholar der Halle der Erleuchtung zu Al…Anfa"
+        "param": "Scholar der Halle der Erleuchtung zu Al’Anfa"
       }
     ],
     "karmalSpecialAbilities": [],
@@ -87187,7 +87187,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "schwarzmagierinalanfahalledererleuchtung",
-    "label": "Schwarzmagier:in (Al…Anfa: Halle der Erleuchtung)",
+    "label": "Schwarzmagier:in (Al’Anfa: Halle der Erleuchtung)",
     "category": "magic",
     "subType": "Magier:in (Schwarze Gilde)",
     "apCost": 345,
@@ -87207,7 +87207,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Zauberstil: (Stil)",
-        "param": "Scholar der Halle der Erleuchtung zu Al…Anfa"
+        "param": "Scholar der Halle der Erleuchtung zu Al’Anfa"
       }
     ],
     "karmalSpecialAbilities": [],
@@ -90720,7 +90720,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "sexualmagierinalanfa",
-    "label": "Sexualmagier:in (Al…Anfa)",
+    "label": "Sexualmagier:in (Al’Anfa)",
     "category": "magic",
     "subType": "Sexualmagier:in",
     "apCost": 308,
@@ -90740,7 +90740,7 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Zauberstil: (Stil)",
-        "param": "Sexualscholar aus Al…Anfa"
+        "param": "Sexualscholar aus Al’Anfa"
       }
     ],
     "karmalSpecialAbilities": [],
@@ -92658,11 +92658,11 @@ export const ALL_PROFESSIONS: Profession[] = [
       },
       {
         "label": "Tradition",
-        "param": "Animisten: Mudran…Nuriq"
+        "param": "Animisten: Mudran’Nuriq"
       }
     ],
     "karmalSpecialAbilities": [],
-    "tradition": "Animisten: Mudran…Nuriq",
+    "tradition": "Animisten: Mudran’Nuriq",
     "languageGrants": [
       {
         "label": "Sprache 1",
@@ -103379,7 +103379,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "albeni",
-    "label": "Al…Beni",
+    "label": "Al’Beni",
     "category": "profane",
     "subType": "Profane:r Kämpfer:in",
     "apCost": 360,
@@ -103599,7 +103599,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "albenir8",
-    "label": "Al…Beni (R8)",
+    "label": "Al’Beni (R8)",
     "category": "profane",
     "subType": "Profane:r Kämpfer:in",
     "apCost": 365,
@@ -128683,7 +128683,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "ishannahalkirabalayan",
-    "label": "Ishannah-al…Kira-Balayan",
+    "label": "Ishannah-al’Kira-Balayan",
     "category": "profane",
     "subType": "Schwertgesell:in",
     "apCost": 359,
@@ -128708,7 +128708,7 @@ export const ALL_PROFESSIONS: Profession[] = [
         "label": "Klingenfänger"
       },
       {
-        "label": "Ishannah-al…Kira-Stil"
+        "label": "Ishannah-al’Kira-Stil"
       }
     ],
     "magicSpecialAbilities": [],
@@ -128881,7 +128881,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "ishannahalkirabalayanr4",
-    "label": "Ishannah-al…Kira-Balayan (R4)",
+    "label": "Ishannah-al’Kira-Balayan (R4)",
     "category": "profane",
     "subType": "Schwertgesell:in",
     "apCost": 344,
@@ -139951,7 +139951,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "ordenskriegerinderaldrakorhim",
-    "label": "Ordenskrieger:in der Al…Drakorhim",
+    "label": "Ordenskrieger:in der Al’Drakorhim",
     "category": "profane",
     "subType": "Ordensprofession",
     "apCost": 439,
@@ -153419,7 +153419,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "ssadhuarkultistin",
-    "label": "Ssad…Huar-Kultist:in",
+    "label": "Ssad’Huar-Kultist:in",
     "category": "profane",
     "subType": "Profane:r Nichtkämpfer:in",
     "apCost": 307,
@@ -153584,7 +153584,7 @@ export const ALL_PROFESSIONS: Profession[] = [
   },
   {
     "name": "ssadnavvkultistin",
-    "label": "Ssad…Navv-Kultist:in",
+    "label": "Ssad’Navv-Kultist:in",
     "category": "profane",
     "subType": "Profane:r Nichtkämpfer:in",
     "apCost": 257,

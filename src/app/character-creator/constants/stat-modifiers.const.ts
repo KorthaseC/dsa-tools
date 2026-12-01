@@ -74,7 +74,7 @@ export const TRADITION_ENERGY_FACTOR: Record<string, { factor: number; leit?: st
     factor: 0.5,
     leit: "IN"
   },
-  "Animisten: Mudran…Nuriq": {
+  "Animisten: Mudran’Nuriq": {
     factor: 0.5,
     leit: "IN"
   },

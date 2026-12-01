@@ -46,7 +46,6 @@ export interface CatalogEntry {
   levels?: LevelDef[]; // present ⇔ the entry is leveled
   selections?: SelectionDef[]; // 0..n independent sub-choices
   prerequisites?: Prerequisite; // id-based AST
-  prerequisiteText?: string; // verbatim "Voraussetzungen:" prose (display + audit)
   prerequisiteConfidence?: PrerequisiteConfidence;
   sources?: SourceReference[];
   tags?: string[];

@@ -19,6 +19,15 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PDF = resolve(ROOT, '423187-Charakterbogen_V2_13_(ausfuellbar_selbstrechnend_ohne_Hintergrund)_korr_V2-1.pdf');
 const CONST_DIR = resolve(ROOT, 'src/app/character-creator/constants');
 
+// The PDF's rule prose ("Regel:", "Voraussetzungen:", weapon/armor notes) is copyrighted Ulisses text.
+// It is READ here — parsed into structured, machine-checkable data (requirements, styleGrants, costs,
+// ancestor gating, …) — but never WRITTEN into a generated file, so it is never committed or shipped.
+// The app links each entry's Regel-Wiki page (`url`) for the actual rule text. Only short condition
+// fragments the validator cannot decide itself survive, as a requirement's `text` ("manuell prüfen").
+const NO_RULE_TEXT_NOTE =
+  `// Rule texts (Regel / Voraussetzungen prose, notes) are only parsed at build time and are never emitted;\n` +
+  `// each entry links its Regel-Wiki page via \`url\`.\n`;
+
 // ── Inflate every FlateDecode stream and concatenate the embedded JS ──────────
 function extractJs() {
   const latin = readFileSync(PDF).toString('latin1');
@@ -71,6 +80,9 @@ const CP1252 = {
   '\u0086': '†',
   '\u0087': '‡',
   '\u008b': '‹',
+  // 0x90 is unassigned in cp1252, but this PDF uses it as the apostrophe in DSA names (Al’Anfa, H’Szint,
+  // Ash’Grabaal, Gal’k’zuul) — the fallback "…" garbled them into "Al…Anfa".
+  '\u0090': '’',
   '\u0091': '‘',
   '\u0092': '’',
   '\u0093': '“',
@@ -649,6 +661,9 @@ const SEL_CFG = {
   // Schlechte Eigenschaft (Naiv, Neugier, …): the per-trait AP value lives in the "Stufe" field (already
   // signed negative), like Persönlichkeitsschwäche (PersonGetInfo).
   SchlechteEigenschaftGetInfo: { cost: 'Stufe' },
+  // Berufsgeheimnis: each secret has its own AP price (1–50) in the "Kosten" column; the SF's flat cost
+  // is only the fallback until a secret is picked (specialAbilityCost reads option.cost).
+  BerufsgeheimnisGetInfo: { cost: 'Kosten' },
   PaktGetInfo: { filter: { id: 'Typ', op: '==' }, domain: 'Domäne' },
   TitelGetInfo: { cost: 'AP', filter: { id: 'Typ', op: '==' }, requires: 'Regel' },
   StrafeGetInfo: { cost: 'AP', filter: { id: 'Typ', op: '==' }, requires: 'Regel' },
@@ -766,7 +781,7 @@ function resolveSelectionOptions(arrayFn, param) {
       let label = cfg.wesen ? (param === 'Nachteil' ? 'Fluch ' : 'Wesen ') + r[1] : r[labelIdx];
       if (!cfg.wesen && domIdx != null && r[domIdx]) label = `${label} (${r[domIdx]})`;
       if (typeof label !== 'string' || !label.trim() || isCode(label)) continue;
-      label = label.trim();
+      label = cleanText(label).trim(); // cp1252 punctuation → real glyphs ("Al’Hani", not a C1 control char)
       const name = slug(label);
       if (!name || seen.has(name)) continue;
       seen.add(name);
@@ -801,21 +816,15 @@ function resolveSelectionOptions(arrayFn, param) {
       }
     }
     // Cross-selection ancestor gating (Ahnenblut): a benefit option's Regel "Voraussetzungen:" line may
-    // require a specific ancestor type from another selection (AhnenblutAhnArray), e.g.
-    // "Voraussetzungen: Vorteil Feenblut (Großer Biestinger oder Satyr)". Map the parenthesised type names
-    // to that selection's option slugs → requiresAncestor. Exact labelKey match keeps unrelated conditions out.
+    // require specific ancestor types from another selection (AhnenblutAhnArray) → requiresAncestor
+    // (allowed ancestor-option slugs). See ancestorGate for the phrasings it understands.
     if (cfg.ancestorRef && cfg.ancestorRule) {
       const ruleIdx = tailInfoMap(dataFn)[cfg.ancestorRule];
       const ancestors = resolveSelectionOptions(cfg.ancestorRef, param);
       if (ruleIdx != null && ancestors.length) {
         for (const b of built) {
-          const vm = String(b.rec[ruleIdx] || '').match(/Voraussetzung(?:en)?:\s*([^\n]*)/i);
-          if (!vm) continue;
-          const pm = vm[1].match(/\(([^)]*)\)/);
-          if (!pm) continue;
-          const wanted = new Set(pm[1].split(/\s+oder\s+|\s+und\s+|,\s*/i).map((s) => labelKey(s)).filter((k) => k.length > 2));
-          const req = ancestors.filter((a) => wanted.has(labelKey(a.label))).map((a) => a.name);
-          if (req.length) b.opt.requiresAncestor = req;
+          const req = ancestorGate(String(b.rec[ruleIdx] || ''), param, ancestors);
+          if (req) b.opt.requiresAncestor = req;
         }
       }
     }
@@ -825,6 +834,54 @@ function resolveSelectionOptions(arrayFn, param) {
   opts.sort((a, b) => a.label.localeCompare(b.label, 'de'));
   selCache.set(cacheKey, opts);
   return opts;
+}
+
+// Blood group (the AhnenblutArray/AhnenblutAhnArray call argument) → the word its "…blut (…)" reference
+// starts with in a Voraussetzungen line ("Vorteil Drachenblut (Gletscherwurm)", "Mythos-Blut (…)").
+const BLOOD_WORD = { Drachen: 'Drachen', Dschinne: 'Dschinnen', Feen: 'Feen', 'Wölfe': 'Wolfs', Mythos: 'Mythos' };
+
+/**
+ * Allowed ancestor-option slugs for one blood benefit, read from its "Voraussetzungen:" line — or null
+ * when it is open to every ancestor of the group. The PDF phrases it as:
+ *   "Vorteil Drachenblut (Kaiserdrache)"                       → only that ancestor
+ *   "Vorteil Feenblut (Dryade, Holde, Satyr oder Schwarzfee)"  → any of them (also "und", "o.")
+ *   "Vorteil Drachenblut (alle)"                               → no restriction
+ *   "Vorteil Drachenblut (alle außer Gletscherwurm)" / "(nicht Gletscherwurm)" → everyone but those
+ *   "Vorteil Drachenblut (Purpurwurm)"                         → every "Purpurwurm (…)" variant
+ * A benefit shared by two groups names both ("Dschinnenblut (Feuerdschinn) oder Drachenblut (nicht
+ * Gletscherwurm)"), so the parenthesis is taken from THIS group's "…blut" reference. If the line names
+ * no such reference (PDF typo: Rosenliebe says "Feenblut (Rosendschinn)" in the Dschinne list), any
+ * parenthesis whose names resolve against this group's ancestors is used instead.
+ */
+function ancestorGate(regel, group, ancestors) {
+  const vm = String(regel).match(/Voraussetzung(?:en)?:\s*([^\n]*)/i);
+  if (!vm) return null;
+  const line = vm[1];
+  const word = BLOOD_WORD[group];
+  const own = word ? line.match(new RegExp(`${word}-?blut\\s*\\(([^)]*)\\)`, 'i')) : null;
+  const candidates = own ? [own[1]] : [...line.matchAll(/\(([^)]*)\)/g)].map((m) => m[1]);
+  const keyOf = (a) => labelKey(a.label);
+  // One listed name → the ancestors it denotes: the exact type, or every variant it is the stem of.
+  const resolveName = (raw) => {
+    const k = labelKey(raw);
+    if (k.length < 3) return [];
+    const exact = ancestors.filter((a) => keyOf(a) === k);
+    return exact.length ? exact : k.length > 4 ? ancestors.filter((a) => keyOf(a).startsWith(k)) : [];
+  };
+  const resolveList = (s) => s.split(/\s*,\s*|\s+oder\s+|\s+und\s+|\s+o\.\s*/i).flatMap(resolveName);
+  for (const inner of candidates) {
+    const text = inner.trim();
+    if (/^alle$/i.test(text)) return null; // open to every ancestor of the group
+    const except = text.match(/^(?:alle\s+au(?:ß|ss)er|nicht)\s+(.+)$/i);
+    if (except) {
+      const excluded = new Set(resolveList(except[1]).map((a) => a.name));
+      if (!excluded.size) continue;
+      return ancestors.filter((a) => !excluded.has(a.name)).map((a) => a.name);
+    }
+    const allowed = [...new Set(resolveList(text).map((a) => a.name))];
+    if (allowed.length) return allowed.length < ancestors.length ? allowed : null;
+  }
+  return null;
 }
 
 // Normalized match key from a label: strip gender suffix, "(*)", roman level/range, fold umlauts.
@@ -1167,7 +1224,7 @@ function serEntry(e) {
   if (e.lvl != null) L.push(`    lvl: ${e.lvl},`);
   if (e.maxLvl != null) L.push(`    maxLvl: ${e.maxLvl},`);
   if (advCostLevelsNeeded(e)) L.push(`    costLevels: ${JSON.stringify(e.costLevels)},`);
-  if (e.prerequisiteText) L.push(`    prerequisiteText: ${JSON.stringify(e.prerequisiteText)},`);
+  // prerequisiteText is build-time input for `requirements` only — never emitted (see NO_RULE_TEXT_NOTE).
   { // drop self-references (own previous level / take-once forbidden self-ref) — see withoutSelfRefs.
     const _rq = withoutSelfRefs(e);
     if (_rq.length) L.push(`    requirements: ${serRequirements(_rq)},`);
@@ -1340,17 +1397,23 @@ const CURATED_ENTRY_REQ = new Map([
   ['unfahig', { text: 'Kein Vorteil Begabung auf dieselbe Auswahl', reqs: [
     { type: 'advantage', name: 'begabung', forbidden: true, sameOption: true, text: 'kein Vorteil Begabung auf dieselbe Auswahl' },
   ] }],
+  // "Kein anderer Ahnenblut-Vorteil": Wolfsblut is an Ahnenblut advantage too (PDF Typ "Ahnenblut"), so it
+  // is excluded alongside the other ancestries (the mirror pass adds the reciprocal on wolfsblut). A second
+  // ancestry of the SAME blood is caught by the (Ahn) selection's maxCount 1 (see the Ahnenblut pass).
   ['drachenblutahn', { text: 'Kein anderer Ahnenblut-Vorteil', reqs: [
     { type: 'advantage', name: 'dschinnenblutahn', forbidden: true, text: 'kein anderer Ahnenblut-Vorteil (Dschinnenblut)' },
     { type: 'advantage', name: 'feenblutahn', forbidden: true, text: 'kein anderer Ahnenblut-Vorteil (Feenblut)' },
+    { type: 'advantage', name: 'wolfsblut', forbidden: true, text: 'kein anderer Ahnenblut-Vorteil (Wolfsblut)' },
   ] }],
   ['dschinnenblutahn', { text: 'Kein anderer Ahnenblut-Vorteil', reqs: [
     { type: 'advantage', name: 'drachenblutahn', forbidden: true, text: 'kein anderer Ahnenblut-Vorteil (Drachenblut)' },
     { type: 'advantage', name: 'feenblutahn', forbidden: true, text: 'kein anderer Ahnenblut-Vorteil (Feenblut)' },
+    { type: 'advantage', name: 'wolfsblut', forbidden: true, text: 'kein anderer Ahnenblut-Vorteil (Wolfsblut)' },
   ] }],
   ['feenblutahn', { text: 'Kein anderer Ahnenblut-Vorteil', reqs: [
     { type: 'advantage', name: 'drachenblutahn', forbidden: true, text: 'kein anderer Ahnenblut-Vorteil (Drachenblut)' },
     { type: 'advantage', name: 'dschinnenblutahn', forbidden: true, text: 'kein anderer Ahnenblut-Vorteil (Dschinnenblut)' },
+    { type: 'advantage', name: 'wolfsblut', forbidden: true, text: 'kein anderer Ahnenblut-Vorteil (Wolfsblut)' },
   ] }],
   ['entfernungssinn', { text: 'Kein Nachteil Blind, Eingeschränkter Sinn (Sicht), Farbenblind oder Verstümmelt (Einäugig)', reqs: [
     { type: 'disadvantage', name: 'blind', forbidden: true, text: 'kein Nachteil Blind' },
@@ -1401,7 +1464,7 @@ const CURATED_ENTRY_REQ = new Map([
     { type: 'disadvantage', name: 'jagdwildgeruch', forbidden: true, text: 'kein Nachteil Jagdwildgeruch' },
     { type: 'disadvantage', name: 'stechenderOrkgeruch', forbidden: true, text: 'kein Nachteil Stechender Orkgeruch' },
   ] }],
-  ['unscheinbar', { text: 'Kein Nachteil Körperliche Auffälligkeit', reqs: [{ type: 'disadvantage', name: 'koerperlicheauffaelligkeit', forbidden: true, text: 'kein Nachteil Körperliche Auffälligkeit' }] }],
+  // (Unscheinbar ✕ Körperliche Auffälligkeit was removed: the Regelwiki lists "Voraussetzung: Keine".)
   ['wohlklang', { text: 'Kein Nachteil Sprachfehler oder Stumm', reqs: [
     { type: 'disadvantage', name: 'sprachfehler', forbidden: true, text: 'kein Nachteil Sprachfehler' },
     { type: 'disadvantage', name: 'stumm', forbidden: true, text: 'kein Nachteil Stumm' },
@@ -1603,6 +1666,13 @@ const CURATED_SA_REQ = new Map([
   // Fertigkeitsspezialisierung — cost follows the chosen talent's Steigerungsfaktor (cost 1 × SF-index):
   // a specialization in an SF-C talent costs 3 AP, SF-D 4 AP, etc. The GruppeArray options carry `factor`.
   ['fertigkeitsspezialisierung', { costBySteigerungsfaktor: true }],
+  // Handwerkskunst (Talent) — same pricing as the specialization: cost 2 × SF-index of the chosen talent.
+  ['handwerkskunst', { costBySteigerungsfaktor: true }],
+  // Füchsisch — the PDF cost "1/3" is two prices: regional Füchsisch (one city's Zinken, optional rule,
+  // may be taken once per city) 1 AP, general Füchsisch 3 AP. FuchsArray only offers a "(Region)"
+  // placeholder, so the two variants are curated in SELECTION_OPTIONS['FuchsArray'] (per-option cost)
+  // and the city/region becomes the free-text detail. Base cost = the general (standard) variant.
+  ['fuechsisch', { cost: 3, freeText: 'Region / Stadt' }],
 ]);
 // Slugs to drop entirely from the generated SA catalogs (redundant/duplicate PDF concepts).
 const CURATED_SA_REMOVE = new Set([
@@ -1618,6 +1688,7 @@ function applyCuratedSaReq(e) {
   if (c.label) e.label = c.label;
   if (c.cost != null) e.cost = c.cost;
   if (c.costBySteigerungsfaktor != null) e.costBySteigerungsfaktor = c.costBySteigerungsfaktor;
+  if (c.freeText) e.freeText = c.freeText;
 }
 
 // Merge curated requirements into text-derived ones, de-duplicating by the identifying fields.
@@ -2144,11 +2215,14 @@ function dedupeSlugs(list) {
     e.name = n;
   }
 }
+// The equipment tables' "Anmerkung"/VN column (weapon/armor/shield special rules) is rule prose as well,
+// so the item emitters below deliberately read no `note` column at all (see NO_RULE_TEXT_NOTE).
 function writeCatalog(file, importLine, header, constName, typeName, objs) {
   writeFileSync(
     resolve(CONST_DIR, file),
     `${importLine}\n\n// ─── AUTO-GENERATED by tools/extract-pdf-data.mjs. Do not edit by hand. ───\n` +
-      `// ${header} DSA Aventurien only (Mythos/Schwarze Katze excluded). ${objs.length} entries.\n\n` +
+      `// ${header} DSA Aventurien only (Mythos/Schwarze Katze excluded). ${objs.length} entries.\n` +
+      NO_RULE_TEXT_NOTE + `\n` +
       `export const ${constName}: ${typeName}[] = [\n${objs.join('\n')}\n];\n`,
     'utf8',
   );
@@ -2230,7 +2304,6 @@ const meleeObjs = melee.map(({ name, label, r }) => {
   const damage = `${String(r[3] || '')}${String(r[4] || '')}`;
   const length = decNum(r[11]);
   const price = decNum(r[14]);
-  const note = cleanText(String(r[16] || '')).trim();
   const sources = buildSources(works(r[18]));
   return serObj([
     ['name', JSON.stringify(name)],
@@ -2248,7 +2321,6 @@ const meleeObjs = melee.map(({ name, label, r }) => {
     ['weight', decNum(r[10])],
     ['price', price > 0 ? price : null],
     ['availability', firstOf(r[1]) ? JSON.stringify(firstOf(r[1])) : null],
-    ['note', note ? JSON.stringify(note) : null],
     ['sources', sources.length ? JSON.stringify(sources) : null],
   ]);
 });
@@ -2273,7 +2345,6 @@ const rangedObjs = ranged.map(({ name, label, r }) => {
   const [rc, rm, rf] = String(r[5] || '').split('/').map((x) => (x.trim() ? intNum(x) : null));
   const length = decNum(r[8]);
   const price = decNum(r[10]);
-  const note = cleanText(String(r[12] || '')).trim();
   const sources = buildSources(works(r[23]));
   return serObj([
     ['name', JSON.stringify(name)],
@@ -2291,7 +2362,6 @@ const rangedObjs = ranged.map(({ name, label, r }) => {
     ['weight', decNum(r[7])],
     ['price', price > 0 ? price : null],
     ['availability', firstOf(r[1]) ? JSON.stringify(firstOf(r[1])) : null],
-    ['note', note ? JSON.stringify(note) : null],
     ['sources', sources.length ? JSON.stringify(sources) : null],
   ]);
 });
@@ -2315,7 +2385,6 @@ armor.sort((a, b) => a.label.localeCompare(b.label, 'de'));
 const armorObjs = armor.map(({ name, label, r }) => {
   const area = cleanText(String(r[2] || '')).trim();
   const price = decNum(r[7]);
-  const note = cleanText(String(r[9] || '')).trim();
   const sources = buildSources(works(r[11]));
   return serObj([
     ['name', JSON.stringify(name)],
@@ -2328,7 +2397,6 @@ const armorObjs = armor.map(({ name, label, r }) => {
     ['weight', decNum(r[6])],
     ['price', price > 0 ? price : null],
     ['availability', firstOf(r[1]) ? JSON.stringify(firstOf(r[1])) : null],
-    ['note', note ? JSON.stringify(note) : null],
     ['sources', sources.length ? JSON.stringify(sources) : null],
   ]);
 });
@@ -2351,7 +2419,6 @@ dedupeSlugs(shields);
 shields.sort((a, b) => a.label.localeCompare(b.label, 'de'));
 const shieldObjs = shields.map(({ name, label, r }) => {
   const [atMod, paMod] = String(r[4] || '').split('/');
-  const note = cleanText(String(r[9] || '')).trim();
   const sources = buildSources(works(r[11]));
   return serObj([
     ['name', JSON.stringify(name)],
@@ -2364,7 +2431,6 @@ const shieldObjs = shields.map(({ name, label, r }) => {
     ['bf', intNum(r[8])],
     ['weight', decNum(r[5])],
     ['availability', firstOf(r[1]) ? JSON.stringify(firstOf(r[1])) : null],
-    ['note', note ? JSON.stringify(note) : null],
     ['sources', sources.length ? JSON.stringify(sources) : null],
   ]);
 });
@@ -2776,9 +2842,10 @@ function emitSAFile(groups, source, fnDesc, aggregateName) {
   const out =
     `import { SpecialAbility, SpecialAbilityCategory } from '../models/special-ability.model';\n\n` +
     `// ─── AUTO-GENERATED by tools/extract-pdf-data.mjs (${fnDesc}). Do not edit by hand. ───\n` +
-    `// DSA Aventurien only (Mythos/Schwarze Katze excluded). Leveled SAs collapsed (maxLvl). Cost, subcategory,\n` +
-    `// effect text and prerequisites parsed from the PDF "Regel:"/"Voraussetzungen:" prose. Entries with no PDF\n` +
-    `// source (languages, scripts, karmal traditions, …) are carried over verbatim from the hand snapshot.\n\n` +
+    `// DSA Aventurien only (Mythos/Schwarze Katze excluded). Leveled SAs collapsed (maxLvl). Cost, subcategory\n` +
+    `// and structured prerequisites parsed from the PDF "Regel:"/"Voraussetzungen:" prose. Entries with no PDF\n` +
+    `// source (languages, scripts, karmal traditions, …) are carried over from the hand snapshot.\n` +
+    NO_RULE_TEXT_NOTE + `\n` +
     used.map((g) => `export const ${g.constName}: SpecialAbility[] = [\n${g.list.map(serSA).join('\n')}\n];\n`).join('\n') +
     `\nexport const ${aggregateName}: SpecialAbility[] = [\n` +
     used.map((g) => `  ...${g.constName},`).join('\n') +
@@ -2942,9 +3009,11 @@ for (const e of sfConcepts) {
  *     fields and the runtime carries only one — better none than a half-applied field.
  * DSA labels contain German letters and spaces, hence the explicit character class.
  */
-// The PDF abbreviates inside the selection argument; spell the field out for the UI label.
-const FREE_TEXT_LABEL = { Gebiet: 'Anwendungsgebiet' };
 function saFreeText(selection) {
+  // The PDF abbreviates inside the selection argument; spell the field out for the UI label. Kept
+  // inside the function: serSA runs (via emitSAFile) BEFORE this point of the module is reached, so a
+  // module-level const here would still be in its temporal dead zone and crash the generator.
+  const FREE_TEXT_LABEL = { Gebiet: 'Anwendungsgebiet' };
   const m = String(selection?.param ?? '').match(/\|\s*:\s*([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß ]*)$/);
   if (!m) return null;
   const raw = m[1].trim();
@@ -2958,12 +3027,12 @@ function serSA(e) {
   if (e.lvl != null) L.push(`    lvl: ${e.lvl},`);
   if (e.maxLvl != null) L.push(`    maxLvl: ${e.maxLvl},`);
   if (saCostLevelsNeeded(e)) L.push(`    costLevels: ${JSON.stringify(e.costLevels)},`);
-  if (e.prerequisiteText) L.push(`    prerequisiteText: ${JSON.stringify(e.prerequisiteText)},`);
+  // prerequisiteText / effectText are verbatim rulebook prose: parsed into `requirements` here at build
+  // time, but never emitted (see NO_RULE_TEXT_NOTE) — the app links the Regel-Wiki instead.
   { // drop self-references (own previous level / take-once forbidden self-ref) — see withoutSelfRefs.
     const _rq = withoutSelfRefs(e);
     if (_rq.length) L.push(`    requirements: ${serRequirements(_rq)},`);
   }
-  if (e.effectText) L.push(`    effectText: ${JSON.stringify(e.effectText)},`);
   if (e.styleGrants && e.styleGrants.length) L.push(`    styleGrants: ${JSON.stringify(e.styleGrants)},`);
   if (e.formLabels && e.formLabels.length) L.push(`    formLabels: ${JSON.stringify(e.formLabels)},`);
   if (e.combatTechniques && e.combatTechniques.length) L.push(`    combatTechniques: ${JSON.stringify(e.combatTechniques)},`);
@@ -2971,8 +3040,9 @@ function serSA(e) {
   if (e.tradition && e.tradition.length) L.push(`    tradition: ${JSON.stringify(e.tradition)},`);
   if (e.merkmal) L.push(`    merkmal: ${JSON.stringify(e.merkmal)},`);
   { // A selection param "…|: <Label>" means: pick from the list AND name a detail inside it
-    // (Fertigkeitsspezialisierung → "alle|: Gebiet" = a talent plus its Anwendungsgebiet).
-    const ft = saFreeText(e.selection);
+    // (Fertigkeitsspezialisierung → "alle|: Gebiet" = a talent plus its Anwendungsgebiet). A curated
+    // `freeText` (CURATED_SA_REQ, e.g. Füchsisch → "Region") wins over the PDF-derived one.
+    const ft = e.freeText ?? saFreeText(e.selection);
     if (ft) L.push(`    freeText: ${JSON.stringify(ft)},`);
   }
   if (e.selection) L.push(`    selection: ${serSelection(e.selection)},`);
@@ -3012,7 +3082,8 @@ const saOut =
   `import { SpecialAbility, SpecialAbilityCategory } from '../models/special-ability.model';\n\n` +
   `// ─── AUTO-GENERATED by tools/extract-pdf-data.mjs (SFMagGetInfo + TraditionGetInfo). Do not edit by hand. ───\n` +
   `// DSA Aventurien only (Mythos/Schwarze Katze excluded). Leveled SAs collapsed (maxLvl). Prerequisites and\n` +
-  `// attribute minima parsed from the PDF "Voraussetzungen:" text; verbatim text kept in prerequisiteText.\n\n` +
+  `// attribute minima parsed from the PDF "Voraussetzungen:" text into structured \`requirements\`.\n` +
+  NO_RULE_TEXT_NOTE + `\n` +
   SA_GROUPS.map(([constName, cat]) => {
     const list = sfByCat(cat);
     saCounts[cat] = list.length;
@@ -3050,6 +3121,17 @@ for (const e of [...advEntries, ...disEntries]) {
 for (const e of [...advEntries, ...disEntries]) {
   if (e.selection?.id === 'SinnArray') e.selection = { ...e.selection, param: e.name === 'eingeschrankterSinn' ? 'eingeschrankt' : 'herausragend' };
 }
+// Ahnenblut: a hero has exactly ONE ancestry — the "(Ahn)" pick is capped at 1, so a second one (even of
+// the same blood, e.g. two dragons) is a validation error — but may buy any number of DIFFERENT benefits
+// of that blood (Schuppenkleid + Schwingenpaar + …): the benefit cap is the option count, and the UI
+// disables an option another instance already holds. Wolfsblut has no ancestor selection (one wolf blood).
+for (const e of advEntries) {
+  if (e.selection?.id === 'AhnenblutAhnArray') e.selection = { ...e.selection, maxCount: 1 };
+  if (e.selection?.id === 'AhnenblutArray') {
+    const n = resolveSelectionOptions('AhnenblutArray', e.selection.param ?? null).length;
+    if (n > 1) e.selection = { ...e.selection, maxCount: n };
+  }
+}
 // "Kontakt: (Name)" — the trailing "(Name)" is a free-text FIELD the player fills in, not part of the
 // entry's name. Strip it from the display label and flag the entry so the UI offers an input. Runs
 // here, AFTER slugs are minted, so the established `kontaktname` slug stays valid for saved characters.
@@ -3067,7 +3149,8 @@ const advOut =
   `// Gender-neutral labels; levels collapsed; DSA-Aventurien only (Mythos excluded).\n` +
   `// Slugs/costs come from the curated snapshot tools/dsa-data/advantage-hand.const.txt (matched by\n` +
   `// normalized label); prerequisites are re-derived authoritatively from the PDF "Voraussetzung(en):"\n` +
-  `// text (verbatim kept in prerequisiteText). Selections carry the call argument as \`param\`.\n\n` +
+  `// text into structured \`requirements\`. Selections carry the call argument as \`param\`.\n` +
+  NO_RULE_TEXT_NOTE + `\n` +
   `export const ADVANTAGE: Advantage[] = [\n${advEntries.map(serEntry).join('\n')}\n];\n\n` +
   `export const DISADVANTAGE: Advantage[] = [\n${disEntries.map(serEntry).join('\n')}\n];\n`;
 writeFileSync(ADV_PATH, advOut, 'utf8');
@@ -3102,6 +3185,14 @@ SELECTION_OPTIONS['SinnArray:eingeschrankt'] = [
   { name: 'geruchgeschmack', label: 'Geruch & Geschmack', cost: -6 },
   { name: 'tastsinn', label: 'Tastsinn', cost: -2 },
 ];
+
+// Füchsisch: general (3 AP) vs. regional (1 AP, one city — the city is the SA's free-text detail). The
+// PDF's FuchsArray holds only a "(Region)" placeholder; set unconditionally so the prices always apply.
+SELECTION_OPTIONS['FuchsArray'] = [
+  { name: 'allgemein', label: 'Allgemein', cost: 3 },
+  { name: 'regional', label: 'Regional', cost: 1 },
+];
+optTotal += 2;
 
 // Curated option lists the PDF selection functions don't expose. VorstellungArray (Beeindruckende
 // Vorstellung) is a fixed set of four performance talents; option `name` = talent slug so the
@@ -3373,18 +3464,16 @@ for (const r of parseSpeciesGetInfo(functionBody(js, 'TalentstilGetInfo'))) {
   let name = slug(label) || 'talentstil';
   while (usedStyle.has(name)) name += 'x';
   usedStyle.add(name);
-  const regel = String(r[7] || '');
-  const rule = cleanText(regel).replace(/^\s*Regel:\s*/i, '').replace(/\n[\s\S]*$/, '').trim();
-  const styleGrants = parseStyleGrants(regel);
-  talentStyles.push({ name, label, cost: Number(r[6]) || 0, rule, styleGrants, sources: buildSources(books), url: buildUrl(r[9]) });
+  // The Regel prose is only mined for the granted extended SFs — the text itself is never emitted.
+  const styleGrants = parseStyleGrants(String(r[7] || ''));
+  talentStyles.push({ name, label, cost: Number(r[6]) || 0, styleGrants, sources: buildSources(books), url: buildUrl(r[9]) });
 }
 talentStyles.sort((a, b) => a.label.localeCompare(b.label, 'de'));
 const styleOut =
-  `import { TalentStyle } from '../models/talent-style.model';\n\n` + GEN_BANNER('TalentstilGetInfo') +
+  `import { TalentStyle } from '../models/talent-style.model';\n\n` + GEN_BANNER('TalentstilGetInfo').replace(/\n\n$/, '\n') + NO_RULE_TEXT_NOTE + `\n` +
   `export const ALL_TALENT_STYLES: TalentStyle[] = [\n` +
   talentStyles.map((s) => {
     const L = [`    name: ${JSON.stringify(s.name)}`, `label: ${JSON.stringify(s.label)}`, `cost: ${s.cost}`];
-    if (s.rule) L.push(`rule: ${JSON.stringify(s.rule)}`);
     if (s.styleGrants.length) L.push(`styleGrants: ${JSON.stringify(s.styleGrants)}`);
     if (s.sources.length) L.push(`sources: ${JSON.stringify(s.sources)}`);
     if (s.url) L.push(`url: ${JSON.stringify(s.url)}`);

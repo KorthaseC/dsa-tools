@@ -23,6 +23,15 @@ import {
   selectionCostRange,
   selectionOptionsFor,
 } from '../../../../utils/utils';
+import {
+  ancestorAllows,
+  ancestorLabel,
+  ancestorRestriction,
+  benefitGroupOf,
+  benefitOptionOf,
+  bloodLabel,
+  chosenAncestorOf,
+} from '../../../../utils/ancestral-blood.util';
 
 /** A pickable sub-option rendered in a row's category select. */
 interface SubOption {
@@ -30,6 +39,10 @@ interface SubOption {
   value: string;
   costLabel: string;
   disabled: boolean;
+  /** Ahnenblut benefits: which ancestor types may take it ("nur Kaiserdrache", "nicht Gletscherwurm"). */
+  restriction: string | null;
+  /** The restriction rules out the character's chosen ancestor — still pickable, but flagged. */
+  conflict: boolean;
 }
 
 /** An entry in an "add" dropdown, carrying a formatted cost hint. */
@@ -120,6 +133,10 @@ export class TraitsComponent {
     const max = adv.selection?.maxCount ?? 1;
     const chosen = this.chosenOptionNames(adv, list);
     const own = this.currentOption(adv);
+    // Ahnenblut benefits stay pickable for every ancestor on purpose (the GM may allow it); the
+    // restriction is shown, and a mismatch with the chosen ancestor is flagged here and by validation.
+    const bloodGroup = benefitGroupOf(adv.name);
+    const ancestor = bloodGroup ? chosenAncestorOf(bloodGroup, list) : undefined;
     return selectionOptionsFor(adv).map((o) => {
       // Build-up chains only make sense when several picks are allowed (maxCount > 1).
       const unmet = max > 1 && (o.requires?.some((r) => !chosen.has(r)) ?? false);
@@ -130,8 +147,19 @@ export class TraitsComponent {
         value: o.name,
         costLabel: `${optionCost(adv, o)} AP`,
         disabled: unmet || takenBySibling,
+        restriction: bloodGroup ? ancestorRestriction(bloodGroup, o) : null,
+        conflict: !!ancestor && !ancestorAllows(o, ancestor),
       };
     });
+  }
+
+  /** Why the row's chosen Ahnenblut benefit doesn't fit the chosen ancestor, or null when it does. */
+  bloodConflict(adv: Advantage, list: Advantage[]): string | null {
+    const group = benefitGroupOf(adv.name);
+    const option = group ? benefitOptionOf(adv.name) : undefined;
+    const ancestor = group ? chosenAncestorOf(group, list) : undefined;
+    if (!group || !option || !ancestor || ancestorAllows(option, ancestor)) return null;
+    return `Passt nicht zu ${bloodLabel(group)} (${ancestorLabel(group, ancestor)}) – ${ancestorRestriction(group, option)}`;
   }
 
   /** Cost shown per row: the resolved instance cost, or the option range while unset. */

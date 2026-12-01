@@ -140,6 +140,30 @@
   }
 }
 
+// Ahnenblut benefit: which ancestor types may take it ("nur Kaiserdrache"). Sits under the label in the
+// (dark) dropdown overlay; turns into a warning when it rules out the character's chosen ancestor.
+.c-sub-restriction {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color, #94a3b8);
+
+  .pi {
+    font-size: 0.7rem;
+    margin-right: 0.2rem;
+  }
+}
+
+.c-sub-conflict .c-sub-restriction {
+  color: var(--p-orange-400, #fb923c);
+}
+
+// Row marker when the chosen benefit does not fit the chosen ancestor (on the parchment card).
+.c-trait-warn {
+  flex: 0 0 auto;
+  color: #a8321e;
+  cursor: help;
+}
+
 .c-sub-cost,
 .c-add-cost {
   font-size: 0.8rem;

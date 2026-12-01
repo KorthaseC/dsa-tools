@@ -1,5 +1,5 @@
 // `ng serve` has no /models of its own: the background removal of the token generator loads its AI
-// models from there (see "KI-Modelle selbst hosten" in the README). Forwards to the live site, or to
+// models from there (see "Self-hosted AI models" in the README). Forwards to the live site, or to
 // MODELS_ORIGIN, e.g. a local static server holding a folder made by `scripts/fetch-cutout-models.mjs`:
 // `MODELS_ORIGIN=http://localhost:8090 npm start`.
 export default {

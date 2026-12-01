@@ -33,14 +33,29 @@
             class="c-trait-sub"
           >
             <ng-template #item let-opt>
-              <div class="c-sub-item">
-                <span>{{ opt.label }}</span>
+              <!-- Ahnenblut benefits show which ancestors may take them; a mismatch with the chosen
+                   ancestor is flagged but stays pickable (validation reports it). -->
+              <div class="c-sub-item" [class.c-sub-conflict]="opt.conflict">
+                <span>
+                  {{ opt.label }}
+                  @if (opt.restriction) {
+                    <small class="c-sub-restriction">
+                      @if (opt.conflict) {
+                        <i class="pi pi-exclamation-triangle"></i>
+                      }
+                      {{ opt.restriction }}
+                    </small>
+                  }
+                </span>
                 @if (opt.costLabel) {
                   <span class="c-sub-cost">{{ opt.costLabel }}</span>
                 }
               </div>
             </ng-template>
           </p-select>
+          @if (bloodConflict(adv, advantages()); as why) {
+            <i class="pi pi-exclamation-triangle c-trait-warn" [pTooltip]="why" tooltipPosition="top" [attr.aria-label]="why"></i>
+          }
         }
         @if (isLeveled(adv)) {
           <p-inputnumber

@@ -183,6 +183,15 @@ describe('CharacterValidationService — advantage incompatibility prerequisites
     expect(mutualErrs([{ kind: 'advantage', id: 'drachenblutahn' }]).length).toBe(0);
   });
 
+  it('Wolfsblut counts as an Ahnenblut advantage too ("kein anderer Ahnenblut-Vorteil")', () => {
+    expect(mutualErrs([{ kind: 'advantage', id: 'drachenblutahn_kaiserdrache' }, { kind: 'advantage', id: 'wolfsblut' }]).length).toBe(1);
+  });
+
+  it('Unscheinbar has no prerequisite at all (Regelwiki: "Voraussetzung: Keine")', () => {
+    expect(allReqErrs([{ kind: 'advantage', id: 'unscheinbar' }, { kind: 'disadvantage', id: 'koerperlicheauffaelligkeit_hasenscharte' }]).length).toBe(0);
+    expect(ADVANTAGE.find((a) => a.name === 'unscheinbar')?.requirements ?? []).toEqual([]);
+  });
+
   it('plain "kein Nachteil X" exclusions fire for the whole batch (and only when the disadvantage is present)', () => {
     const pairs: [string, string][] = [
       ['giftresistenz', 'giftanfallig'],
@@ -205,7 +214,6 @@ describe('CharacterValidationService — advantage incompatibility prerequisites
       ['treu', 'untreu'],
       ['verbesserteRegenerationLep', 'schlechteRegenerationLep'],
       ['einkommen', 'arm'],
-      ['unscheinbar', 'koerperlicheauffaelligkeit'],
       ['angenehmerGeruch', 'raubtiergeruch'],
       ['wohlklang', 'sprachfehler'],
       ['zaherHund', 'zerbrechlich'],
@@ -371,6 +379,63 @@ describe('CharacterValidationService — Ahnenblut option gating (Issue 1)', () 
   it('accepts the benefit when a required ancestor type is chosen', () => {
     expect(bloodErrs('grosserbiestinger').length).toBe(0);
     expect(bloodErrs('satyr').length).toBe(0);
+  });
+
+  // Dragon blood: (ancestor, benefit) → allowed? Covers every phrasing of the PDF's ancestor gate.
+  const dragonErrs = (ancestor: string, ...benefits: string[]) =>
+    validation
+      .validate(
+        resolver.resolve(
+          saveData({ entries: [{ kind: 'advantage', id: `drachenblutahn_${ancestor}` }, ...benefits.map((b) => ({ kind: 'advantage' as const, id: `drachenblutvorteil_${b}` }))] }),
+        ),
+      )
+      .filter((r) => r.ruleId === 'ancestral-blood-option');
+
+  it('"(Kaiserdrache)": Majestätsstimme only for the Kaiserdrache', () => {
+    expect(dragonErrs('kaiserdrache', 'majestaetsstimme').length).toBe(0);
+    const found = dragonErrs('gletscherwurm', 'majestaetsstimme');
+    expect(found.length).toBe(1);
+    expect(found[0].message).toBe('„Majestätsstimme" passt nicht zu Drachenblut (Gletscherwurm) – nur Kaiserdrache');
+  });
+
+  it('"(alle außer …)" / "(nicht …)": Feuerhand and Odemwaffe (Feuer) for every dragon but the Gletscherwurm', () => {
+    expect(dragonErrs('kaiserdrache', 'feuerhand', 'odemwaffefeuer', 'temperaturimmunitaethitze').length).toBe(0);
+    const found = dragonErrs('gletscherwurm', 'feuerhand');
+    expect(found.length).toBe(1);
+    expect(found[0].message).toContain('nicht Gletscherwurm');
+    expect(dragonErrs('hoehlendrache', 'schwingenpaar').length).toBe(1); // "alle außer Höhlendrache"
+  });
+
+  it('"(Purpurwurm)" covers both Purpurwurm variants', () => {
+    expect(dragonErrs('purpurwurmzaubernd', 'drachenzaubermacht').length).toBe(0);
+    expect(dragonErrs('purpurwurmnichtzaubernd', 'drachenzaubermacht').length).toBe(0);
+    expect(dragonErrs('kaiserdrache', 'drachenzaubermacht').length).toBe(1);
+  });
+
+  it('"(alle)": open benefits fit every dragon', () => {
+    expect(dragonErrs('gletscherwurm', 'schuppenkleidi', 'gedankensprache', 'drachenschwanz').length).toBe(0);
+  });
+
+  it('a benefit shared by two bloods is gated per blood (Muttererde: Feen → Oreade, Dschinne → Rosendschinn)', () => {
+    const errsFor = (entries: CharacterSaveData['entries']) =>
+      validation.validate(resolver.resolve(saveData({ entries }))).filter((r) => r.ruleId === 'ancestral-blood-option');
+    expect(errsFor([{ kind: 'advantage', id: 'feenblutahn_oreade' }, { kind: 'advantage', id: 'feenblutvorteil_muttererde' }]).length).toBe(0);
+    expect(errsFor([{ kind: 'advantage', id: 'feenblutahn_dryade' }, { kind: 'advantage', id: 'feenblutvorteil_muttererde' }]).length).toBe(1);
+    expect(errsFor([{ kind: 'advantage', id: 'dschinnenblutahn_rosendschinn' }, { kind: 'advantage', id: 'dschinnenblutvorteil_muttererde' }]).length).toBe(0);
+  });
+
+  it('several DIFFERENT benefits of one blood are allowed; a second ancestry is not', () => {
+    const all = (entries: CharacterSaveData['entries']) => validation.validate(resolver.resolve(saveData({ entries })));
+    const benefits = all([
+      { kind: 'advantage', id: 'drachenblutahn_kaiserdrache' },
+      { kind: 'advantage', id: 'drachenblutvorteil_majestaetsstimme' },
+      { kind: 'advantage', id: 'drachenblutvorteil_schuppenkleidi' },
+      { kind: 'advantage', id: 'drachenblutvorteil_schwingenpaar' },
+    ]);
+    expect(benefits.filter((r) => r.ruleId === 'selection-max-count' || r.ruleId === 'ancestral-blood-option')).toEqual([]);
+
+    const twoDragons = all([{ kind: 'advantage', id: 'drachenblutahn_kaiserdrache' }, { kind: 'advantage', id: 'drachenblutahn_gletscherwurm' }]);
+    expect(twoDragons.filter((r) => r.ruleId === 'selection-max-count').length).toBe(1);
   });
 });
 

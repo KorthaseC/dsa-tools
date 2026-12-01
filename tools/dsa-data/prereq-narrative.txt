@@ -29,7 +29,7 @@ Review these to extend the grammar (classifyFragment in tools/extract-pdf-data.m
 «Der Held muss einen echten Drachen getötet haben.»  ⟵  Drachentöter:in
 «der ihn bei der Ausübung der Talente behindert»  ⟵  Akrobat:in; Athlet:in
 «die beigebrachte Fähigkeit muss der Lehrer selbst beherrschen»  ⟵  Lehrer:in
-«Die Heldin muss ein Gon…da-Gon-Palenkel gewonnen haben.»  ⟵  Gon
+«Die Heldin muss ein Gon’da-Gon-Palenkel gewonnen haben.»  ⟵  Gon
 «Die Heldin muss eine immense Ruhmestat vollbracht haben.»  ⟵  Sagaheld:in
 «die jeweils auf das Rezept zutreffende SF: Meister der Elixiere I»  ⟵  Genius der Alchimie
 «Domäne beliebig»  ⟵  Auge der Fee; Blut der Anderswelt; Bund der Gefühle; Salbung der Haut

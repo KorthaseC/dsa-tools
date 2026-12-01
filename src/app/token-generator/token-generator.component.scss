@@ -89,10 +89,10 @@
   }
 }
 
-// Says what the active tool does and holds its settings. The fixed minimum height keeps the canvas
-// from jumping when the tool changes (on a phone the bar sits below the canvas, see the template).
+// Says what the active tool does and holds its settings. The settings of all tools share one grid cell
+// (only the active ones visible), so the bar is as high as the tallest of them at any width (template).
 .options {
-  min-height: 9rem;
+  display: grid;
   padding: 0.6rem 0.75rem;
   border: 1px solid rgba(200, 149, 42, 0.3);
   border-radius: 10px;
@@ -100,8 +100,8 @@
   color: #5a3a10;
   font-size: 0.85rem;
 
-  &__help {
-    margin: 0 0 0.5rem;
+  > * {
+    grid-area: 1 / 1;
   }
 }
 

@@ -36,95 +36,118 @@
     <div class="editor flex flex-wrap gap-4 justify-content-center align-items-start">
       <!-- On a phone the options bar goes below the canvas, so the canvas does not jump when the tool changes -->
       <div class="editor__main flex flex-column gap-2">
-        <!-- Options bar: says what the active tool does and holds its settings -->
+        <!-- Options bar: says what the active tool does and holds its settings. The settings of all tools lie in the
+             same grid cell and only the active ones are visible, so the bar is always as high as the tallest of them
+             and the canvas below never jumps when the tool changes (on a phone the bar sits below the canvas). -->
         <div class="options flex-order-1 md:flex-order-0">
-          <p class="options__help">
-            <strong>{{ activeTool.label }}:</strong> {{ activeTool.help }}
-          </p>
-          <div class="flex flex-wrap align-items-center gap-3">
-            @switch (tool) {
-              @case ('view') {
-                <span>Zum Bearbeiten wähle ein Werkzeug.<span class="mouse-only"> Mit <strong>Esc</strong> kommst du jederzeit hierher zurück.</span></span>
-              }
-              @case ('move') {
-                <label class="option">
-                  Bildgröße
-                  <input type="range" min="0" max="100" step="0.5" [value]="pictureSlider" (input)="setPictureSlider($any($event.target).valueAsNumber)" />
-                  <span class="option__value">{{ picturePercent }} %</span>
-                </label>
-                <button pButton type="button" text size="small" (click)="fitPicture()"><i class="pi pi-bullseye"></i> In die Münze einpassen</button>
-              }
-              @case ('break') {
-                <label class="option" title="Wie stark der Ring an seinen Bruchstellen zersplittert und wie weit die Stücke fliegen">
-                  Zersplitterung
-                  <input type="range" min="0" max="100" [value]="style.shatter * 100" (input)="setShatter($any($event.target).valueAsNumber)" />
-                  <span class="option__value">{{ style.shatter ? (style.shatter * 100).toFixed(0) + ' %' : 'aus' }}</span>
-                </label>
-                <button pButton type="button" text size="small" (click)="rerollDamage()"><i class="pi pi-refresh"></i> Andere Bruchform</button>
-              }
-              @default {
-                @if (tool === 'mask') {
-                  <p-selectbutton [options]="maskOptions" optionLabel="label" optionValue="value" [allowEmpty]="false" [(ngModel)]="maskMode" size="small" />
-                  <span class="w-full">{{ maskHint }}</span>
-                } @else if (tool === 'particles') {
-                  <p-selectbutton
-                    [options]="strokeOptions"
-                    optionLabel="label"
-                    optionValue="value"
-                    [allowEmpty]="false"
-                    [(ngModel)]="brushErase"
-                    size="small"
-                    title="Radieren nimmt Gemaltes wieder weg (auch mit gedrückter Alt-Taste)"
-                  />
-                }
-                <label class="option">
-                  Größe
-                  <input type="range" min="0" max="100" step="0.5" [value]="brushSlider" (input)="setBrushSize($any($event.target).valueAsNumber, true)" />
-                  <input
-                    type="number"
-                    class="option__number"
-                    aria-label="Pinselgröße"
-                    [min]="brushSizes.min"
-                    [max]="brushSizes.max"
-                    [value]="brushSize"
-                    (change)="setBrushSize($any($event.target).valueAsNumber)"
-                  />
-                </label>
-                @if (tool === 'mask') {
-                  @if (hasFigure && maskMode === 'front') {
-                    <label class="option" title="Grob malen genügt: nach vorne kommt nur, was zur erkannten Figur gehört">
-                      <input type="checkbox" [(ngModel)]="smartBrush" /> Nur auf der Figur
-                    </label>
-                  }
-                  <label class="option" title="Färbt ein, was zur Maske gehört, also vor dem Ring liegt">
-                    <input type="checkbox" [(ngModel)]="showTint" (ngModelChange)="scheduleDraw()" /> Maske einfärben
-                  </label>
-                }
-                @if (tool === 'blood') {
-                  <label class="option" title="Ab »Verwundet« kommen von selbst Spritzer am Ring dazu, mit jeder Stufe mehr">
-                    <input type="checkbox" [(ngModel)]="style.blood" (ngModelChange)="changed()" /> Zusätzlich von selbst bei Verletzung
-                  </label>
-                  <button pButton type="button" text size="small" (click)="clearBlood()"><i class="pi pi-eraser"></i> Alles Blut entfernen</button>
-                } @else {
-                  <button
-                    pButton
-                    type="button"
-                    text
-                    size="small"
-                    [title]="tool === 'particles' ? '' : 'Verwirft alles, was du an der Maske gemalt hast'"
-                    (click)="resetCorrections()"
-                  >
-                    <i class="pi pi-eraser"></i> {{ tool === 'particles' ? 'Bereich löschen' : 'Zurück zur Automatik' }}
+          @for (entry of tools; track entry.id) {
+            <div class="flex flex-column gap-2" [style.visibility]="tool === entry.id ? null : 'hidden'">
+              <div class="flex align-items-start gap-3">
+                <p class="flex-1 m-0">
+                  <strong>{{ entry.label }}:</strong> {{ entry.id === 'mask' ? maskHint + ' ' + entry.help : entry.help }}
+                </p>
+                @if (entry.id !== 'view') {
+                  <button pButton type="button" size="small" title="Zurück zu »Ansehen« (Esc)" (click)="setTool('view')">
+                    <i class="pi pi-check"></i> Fertig
                   </button>
                 }
-              }
-            }
-            @if (tool !== 'view') {
-              <button pButton type="button" class="ml-auto" size="small" title="Zurück zu »Ansehen« (Esc)" (click)="setTool('view')">
-                <i class="pi pi-check"></i> Fertig
-              </button>
-            }
-          </div>
+              </div>
+              <div class="flex flex-wrap align-items-center gap-3">
+                @switch (entry.id) {
+                  @case ('view') {
+                    <span>Zum Bearbeiten wähle ein Werkzeug.<span class="mouse-only"> Mit <strong>Esc</strong> kommst du jederzeit hierher zurück.</span></span>
+                  }
+                  @case ('move') {
+                    <label class="option">
+                      Bildgröße
+                      <input type="range" min="0" max="100" step="0.5" [value]="pictureSlider" (input)="setPictureSlider($any($event.target).valueAsNumber)" />
+                      <span class="option__value">{{ picturePercent }} %</span>
+                    </label>
+                    <button pButton type="button" text size="small" (click)="fitPicture()"><i class="pi pi-bullseye"></i> In die Münze einpassen</button>
+                  }
+                  @case ('break') {
+                    <label class="option" title="Wie stark der Ring an seinen Bruchstellen zersplittert und wie weit die Stücke fliegen">
+                      Zersplitterung
+                      <input type="range" min="0" max="100" [value]="style.shatter * 100" (input)="setShatter($any($event.target).valueAsNumber)" />
+                      <span class="option__value">{{ style.shatter ? (style.shatter * 100).toFixed(0) + ' %' : 'aus' }}</span>
+                    </label>
+                    <button pButton type="button" text size="small" (click)="rerollDamage()"><i class="pi pi-refresh"></i> Andere Bruchform</button>
+                  }
+                  @default {
+                    @if (entry.id === 'mask') {
+                      <p-selectbutton
+                        [options]="maskOptions"
+                        optionLabel="label"
+                        optionValue="value"
+                        [allowEmpty]="false"
+                        [(ngModel)]="maskMode"
+                        size="small"
+                      />
+                    } @else if (entry.id === 'particles') {
+                      <p-selectbutton
+                        [options]="strokeOptions"
+                        optionLabel="label"
+                        optionValue="value"
+                        [allowEmpty]="false"
+                        [(ngModel)]="brushErase"
+                        size="small"
+                        title="Radieren nimmt Gemaltes wieder weg (auch mit gedrückter Alt-Taste)"
+                      />
+                    }
+                    <!-- Starts short and fills the rest of its row, so it fits beside the mask modes on smaller screens too. -->
+                    <label class="option flex-grow-1">
+                      Größe
+                      <input
+                        type="range"
+                        class="w-4rem"
+                        min="0"
+                        max="100"
+                        step="0.5"
+                        [value]="brushSlider"
+                        (input)="setBrushSize($any($event.target).valueAsNumber, true)"
+                      />
+                      <input
+                        type="number"
+                        class="option__number"
+                        aria-label="Pinselgröße"
+                        [min]="brushSizes.min"
+                        [max]="brushSizes.max"
+                        [value]="brushSize"
+                        (change)="setBrushSize($any($event.target).valueAsNumber)"
+                      />
+                    </label>
+                    @if (entry.id === 'mask') {
+                      @if (hasFigure && maskMode === 'front') {
+                        <label class="option" title="Grob malen genügt: nach vorne kommt nur, was zur erkannten Figur gehört">
+                          <input type="checkbox" [(ngModel)]="smartBrush" /> Nur auf der Figur
+                        </label>
+                      }
+                      <label class="option" title="Färbt ein, was zur Maske gehört, also vor dem Ring liegt">
+                        <input type="checkbox" [(ngModel)]="showTint" (ngModelChange)="scheduleDraw()" /> Maske einfärben
+                      </label>
+                    }
+                    @if (entry.id === 'blood') {
+                      <label class="option" title="Ab »Verwundet« kommen von selbst Spritzer am Ring dazu, mit jeder Stufe mehr">
+                        <input type="checkbox" [(ngModel)]="style.blood" (ngModelChange)="changed()" /> Zusätzlich von selbst bei Verletzung
+                      </label>
+                      <button pButton type="button" text size="small" (click)="clearBlood()"><i class="pi pi-eraser"></i> Alles Blut entfernen</button>
+                    } @else {
+                      <button
+                        pButton
+                        type="button"
+                        text
+                        size="small"
+                        [title]="entry.id === 'particles' ? '' : 'Verwirft alles, was du an der Maske gemalt hast'"
+                        (click)="resetCorrections()"
+                      >
+                        <i class="pi pi-eraser"></i> {{ entry.id === 'particles' ? 'Bereich löschen' : 'Zurück zur Automatik' }}
+                      </button>
+                    }
+                  }
+                }
+              </div>
+            </div>
+          }
         </div>
 
         <div class="flex flex-column md:flex-row md:align-items-start gap-2">
@@ -156,13 +179,10 @@
         <div class="flex flex-wrap align-items-center gap-2 flex-order-2 md:flex-order-0">
           <button pButton type="button" text size="small" title="Strg+Z" [disabled]="!canUndo" (click)="undo()"><i class="pi pi-undo"></i> Rückgängig</button>
           <button pButton type="button" text size="small" title="Strg+Y" [disabled]="!canRedo" (click)="redo()"><i class="pi pi-replay"></i> Wiederholen</button>
-          <span class="shortcuts ml-auto mouse-only" title="Die Ansicht lässt sich in jedem Werkzeug zoomen und verschieben">
-            {{ tool === 'move' ? 'Strg + Mausrad' : 'Mausrad' }} zoomt · rechte Maustaste zieht
-          </span>
           <span class="shortcuts ml-auto touch-only">
             {{ tool === 'move' ? 'Zwei Finger ändern die Bildgröße' : 'Zwei Finger zoomen und verschieben die Ansicht' }}
           </span>
-          <span class="flex align-items-center gap-1">
+          <span class="flex align-items-center gap-1 ml-auto">
             <button pButton type="button" text size="small" iconOnly aria-label="Ansicht verkleinern" [disabled]="view.scale <= 1" (click)="zoomView(0.8)">
               <i class="pi pi-search-minus"></i>
             </button>
@@ -172,17 +192,23 @@
           </span>
         </div>
 
-        <details class="shortcuts mouse-only flex-order-3 md:flex-order-0">
-          <summary>Tastenkürzel und Maus</summary>
-          <ul>
-            <li><kbd>H</kbd> <kbd>V</kbd> <kbd>B</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>P</kbd> Werkzeug wählen, <kbd>Esc</kbd> zurück zu »Ansehen«</li>
-            <li>Mausrad zoomt die Ansicht (bei »Bild platzieren« mit <kbd>Strg</kbd>, dort ändert das Mausrad allein die Bildgröße)</li>
-            <li>Rechte oder mittlere Maustaste, oder <kbd>Leertaste</kbd> + Ziehen: Ansicht verschieben, in jedem Werkzeug</li>
-            <li><kbd>X</kbd> wechselt bei der Maske zwischen »Ragt heraus« und »Hinter dem Ring«</li>
-            <li><kbd>+</kbd> <kbd>−</kbd> oder <kbd>[</kbd> <kbd>]</kbd> Pinsel größer und kleiner, <kbd>Alt</kbd> + Malen nimmt Gemaltes zurück</li>
-            <li><kbd>Strg</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd> Rückgängig und Wiederholen</li>
-          </ul>
-        </details>
+        <!-- The mouse hint changes its length with the tool; beside the summary it cannot push the status bar into a second row. -->
+        <div class="relative mouse-only flex-order-3 md:flex-order-0">
+          <span class="shortcuts absolute top-0 right-0" title="Die Ansicht lässt sich in jedem Werkzeug zoomen und verschieben">
+            {{ tool === 'move' ? 'Strg + Mausrad' : 'Mausrad' }} zoomt · rechte Maustaste zieht
+          </span>
+          <details class="shortcuts">
+            <summary>Tastenkürzel und Maus</summary>
+            <ul>
+              <li><kbd>H</kbd> <kbd>V</kbd> <kbd>B</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>P</kbd> Werkzeug wählen, <kbd>Esc</kbd> zurück zu »Ansehen«</li>
+              <li>Mausrad zoomt die Ansicht (bei »Bild platzieren« mit <kbd>Strg</kbd>, dort ändert das Mausrad allein die Bildgröße)</li>
+              <li>Rechte oder mittlere Maustaste, oder <kbd>Leertaste</kbd> + Ziehen: Ansicht verschieben, in jedem Werkzeug</li>
+              <li><kbd>X</kbd> wechselt bei der Maske zwischen »Ragt heraus« und »Hinter dem Ring«</li>
+              <li><kbd>+</kbd> <kbd>−</kbd> oder <kbd>[</kbd> <kbd>]</kbd> Pinsel größer und kleiner, <kbd>Alt</kbd> + Malen nimmt Gemaltes zurück</li>
+              <li><kbd>Strg</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd> Rückgängig und Wiederholen</li>
+            </ul>
+          </details>
+        </div>
       </div>
 
       <!-- The steps open one at a time (shared `name`), so the column fits beside the canvas -->
@@ -226,6 +252,70 @@
               }
               @if (cutoutEmpty) {
                 <p-message severity="warn">Auf dem Bild wurde keine Figur erkannt.</p-message>
+              }
+              <!-- Without the graphics card the cut-out is slow and memory-hungry: say why and what would help, before anything is downloaded. -->
+              @switch (cutoutService.cpuReason()) {
+                @case ('firefox') {
+                  <p-message severity="info" size="small">
+                    <div class="flex flex-column gap-1">
+                      <strong>Firefox kann die Grafikkarte dafür noch nicht nutzen</strong>
+                      <span>
+                        Deshalb rechnet der Prozessor: Das dauert deutlich länger, braucht viel Arbeitsspeicher und kann auf schwächeren Geräten
+                        scheitern. In Chrome oder Edge nutzt das Freistellen die Grafikkarte und ist viel schneller.
+                      </span>
+                    </div>
+                  </p-message>
+                }
+                @case ('no-webgpu') {
+                  <p-message severity="info" size="small">
+                    <div class="flex flex-column gap-1">
+                      <strong>Dein Browser kann die Grafikkarte dafür nicht nutzen</strong>
+                      <span>
+                        Ihm fehlt WebGPU, deshalb rechnet der Prozessor: Das dauert deutlich länger, braucht viel Arbeitsspeicher und kann auf schwächeren
+                        Geräten scheitern. In einem aktuellen Chrome, Edge oder Safari geht es viel schneller.
+                      </span>
+                    </div>
+                  </p-message>
+                }
+                @case ('no-gpu') {
+                  <p-message severity="info" size="small" class="mouse-only">
+                    <div class="flex flex-column gap-1">
+                      <strong>Mit Grafikbeschleunigung geht es in Sekunden</strong>
+                      <span>Dein Browser nutzt gerade keine Grafikkarte, meist ist die Grafikbeschleunigung ausgeschaltet. So schaltest du sie ein:</span>
+                      <ol class="m-0 pl-4">
+                        @if (accelerationSettings; as address) {
+                          <li><code class="select-all">{{ address }}</code> in die Adresszeile eingeben</li>
+                        } @else {
+                          <li>In den Browser-Einstellungen nach „Beschleunigung“ suchen</li>
+                        }
+                        <li>„Grafikbeschleunigung verwenden“ einschalten (heißt manchmal „Hardwarebeschleunigung“)</li>
+                        <li>Browser neu starten (Knopf „Neu starten“ daneben)</li>
+                      </ol>
+                      <span>Danach das Bild noch einmal auswählen und „Figur freistellen“ drücken.</span>
+                    </div>
+                  </p-message>
+                  <p class="panel__note touch-only">
+                    Dein Gerät stellt dem Browser gerade keine Grafikkarte bereit, deshalb rechnet der Prozessor. Das dauert deutlich länger und braucht viel
+                    Arbeitsspeicher.
+                  </p>
+                }
+                @case ('weak-gpu') {
+                  <p class="panel__note">
+                    Deine Grafikkarte reicht für das KI-Modell nicht aus, deshalb rechnet der Prozessor. Das dauert deutlich länger und braucht viel
+                    Arbeitsspeicher.
+                  </p>
+                }
+                @case ('failed') {
+                  @if (!isCutoutRunning) {
+                    <p class="panel__note">
+                      Die Grafikkarte hat hier zuletzt nicht funktioniert, deshalb rechnet jetzt der Prozessor (deutlich langsamer). Das kann ein einmaliger
+                      Aussetzer gewesen sein:
+                    </p>
+                    <button pButton type="button" class="align-self-start" text size="small" (click)="cutoutService.retryWebGpu(); removeBackground()">
+                      <i class="pi pi-refresh"></i> Mit Grafikkarte erneut versuchen
+                    </button>
+                  }
+                }
               }
             } @else {
               <p class="panel__note">Wähle einen Ausschnitt. Feiner geht es danach mit den Werkzeugen:</p>

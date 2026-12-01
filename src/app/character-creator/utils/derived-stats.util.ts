@@ -1,8 +1,12 @@
 import { Attribute, Attributes, Character, DerivedStats, DerivedValue, PoolValue } from '../models/base-creation.model';
 import { Species } from '../models/species.model';
-import { getAdvantageBaseName } from './utils';
+import { getAdvantageBaseName, normName } from './utils';
 import { CASTER_ENERGY_BASE, DerivedStatKey, STAT_MODIFIERS, TRADITION_ENERGY_FACTOR } from '../constants/stat-modifiers.const';
 import { ALL_SPECIAL_ABILITIES } from '../constants/special-ability.const';
+
+// Tradition label → energy factor, punctuation-insensitive: the stored tradition is a label, and labels
+// with an apostrophe changed spelling once ("Mudran…Nuriq" → "Mudran’Nuriq") — older saves must still match.
+const TRADITION_FACTOR_BY_NORM = new Map(Object.entries(TRADITION_ENERGY_FACTOR).map(([label, info]) => [normName(label), info]));
 
 // SA slug → permanent AsP lost when its (tradition-artifact) binding is activated.
 const SA_PERMANENT_ASP = new Map<string, number>(ALL_SPECIAL_ABILITIES.filter((s) => s.permanentAspCost).map((s) => [s.name, s.permanentAspCost!]));
@@ -79,7 +83,7 @@ function statModBonuses(character: Character): Record<DerivedStatKey, number> {
 function casterEnergyBase(character: Character, kind: 'magic' | 'karmal'): number {
   const tradition = kind === 'magic' ? character.magicTradition : character.karmalTradition;
   const guiding = (kind === 'magic' ? character.magicGuidingAttribute : character.karmalGuidingAttribute) as Attribute | undefined;
-  const info = tradition ? TRADITION_ENERGY_FACTOR[tradition] : undefined;
+  const info = tradition ? (TRADITION_ENERGY_FACTOR[tradition] ?? TRADITION_FACTOR_BY_NORM.get(normName(tradition))) : undefined;
   const factor = info?.factor ?? 1;
   const leitCode = (guiding ?? (info?.leit as Attribute | undefined)) || undefined;
   const leitVal = leitCode && ATTR_KEY[leitCode] ? character.attributes[ATTR_KEY[leitCode]] : 0;

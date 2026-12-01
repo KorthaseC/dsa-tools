@@ -15,6 +15,13 @@ To regenerate, place your own local copy at the repo root under the exact name e
 `extract-pdf-data.mjs` (see the `PDF` constant near the top of that file), then run the generator. It is
 never needed to build or run the app.
 
+**No rule text in the generated catalogs.** The PDF's prose — the "Regel:" text, the "Voraussetzungen:"
+text and the weapon/armor "Anmerkung" notes — is copyrighted as well. The generator only *reads* it, to
+derive structured data (`requirements`, `styleGrants`, costs, ancestor gating, …); it never *writes* it
+into a `*.const.ts`. Each entry links its Regel-Wiki page via `url` instead. The only text that survives
+is the short `text` of a requirement the validator cannot decide itself (shown as "manuell prüfen").
+Keep it that way when adding fields: parse prose into data, don't emit the prose (`NO_RULE_TEXT_NOTE`).
+
 ## Scripts
 
 | Script | Purpose | Needs the PDF? |

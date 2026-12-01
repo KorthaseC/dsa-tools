@@ -25,6 +25,7 @@ import { evaluate, EvalContext, PrereqOwner } from '../catalog/evaluate-prerequi
 import { getEntry, idFromLabel } from '../catalog/catalog-index';
 import { resolvePicksForCharacter } from '../catalog/character-entries';
 import { computeSpentAp } from '../utils/ap-budget.util';
+import { ancestorAllows, ancestorLabel, ancestorRestriction, benefitGroupOf, benefitOptionOf, bloodLabel, chosenAncestorOf } from '../utils/ancestral-blood.util';
 
 const TALENT_NAMES = new Set(ALL_TALENTS.map((t) => normName(t.name)));
 /** Human-readable label for an advantage/disadvantage slug (handles `base_option` → "Base (Option)"). */
@@ -951,9 +952,9 @@ export class CharacterValidationService {
           specializationsSoFar.set(talent, n);
           specializationOrdinal.set(r, n);
         }
-        const owners: { reqs?: readonly Requirement[]; source: string; word: string; owner: PrereqOwner }[] = [
-          ...picks.advantages.map((a) => ({ reqs: a.requirements, source: a.name, word: 'Vorteil', owner: { label: a.label, level: a.lvl ?? 1, options: optsFromName(a.name) } })),
-          ...picks.disadvantages.map((a) => ({ reqs: a.requirements, source: a.name, word: 'Nachteil', owner: { label: a.label, level: a.lvl ?? 1, options: optsFromName(a.name) } })),
+        const owners: { reqs?: readonly Requirement[]; source: string; key: string; word: string; owner: PrereqOwner }[] = [
+          ...picks.advantages.map((a) => ({ reqs: a.requirements, source: a.name, key: normName(getAdvantageBaseName(a.name)), word: 'Vorteil', owner: { label: a.label, level: a.lvl ?? 1, options: optsFromName(a.name) } })),
+          ...picks.disadvantages.map((a) => ({ reqs: a.requirements, source: a.name, key: normName(getAdvantageBaseName(a.name)), word: 'Nachteil', owner: { label: a.label, level: a.lvl ?? 1, options: optsFromName(a.name) } })),
           ...saRefs.map((r) => {
             const sa = saCatalog.get(r.name);
             // Name the chosen sub-option in the label: several Fertigkeitsspezialisierungen sit in the
@@ -963,6 +964,7 @@ export class CharacterValidationService {
             return {
               reqs: sa?.requirements,
               source: r.name,
+              key: normName(r.name),
               word: 'Sonderfertigkeit',
               owner: {
                 label: detail ? `${base} (${detail})` : base,
@@ -983,14 +985,16 @@ export class CharacterValidationService {
         // and stay per-owner).
         type Owner = (typeof owners)[number];
         const ownerByKey = new Map<string, Owner>();
-        for (const o of owners) ownerByKey.set(normName(o.source), o);
+        // Keyed by BASE name: a forbidden ref names the base ("drachenblutahn"), while a selection pick's
+        // source carries its option ("drachenblutahn_kaiserdrache") — matching on the source never fired.
+        for (const o of owners) ownerByKey.set(o.key, o);
         const isPlainForbidden = (r: Requirement) =>
           !!r.forbidden && !r.option && !r.sameOption && r.group == null && r.min == null &&
           (r.type === 'advantage' || r.type === 'disadvantage' || r.type === 'specialAbility');
         const suppress = new Map<string, Set<string>>(); // ownerKey → partner keys folded into a pair message
         const mutualPairs = new Map<string, { a: Owner; b: Owner }>();
         for (const o of owners) {
-          const oKey = normName(o.source);
+          const oKey = o.key;
           for (const r of o.reqs ?? []) {
             if (!isPlainForbidden(r)) continue;
             const tKey = normName(r.name);
@@ -999,10 +1003,10 @@ export class CharacterValidationService {
             const reciprocal = (partner.reqs ?? []).some((q) => isPlainForbidden(q) && normName(q.name) === oKey);
             if (!reciprocal) continue;
             const [k1, k2] = [oKey, tKey].sort();
-            if (!mutualPairs.has(`${k1} ${k2}`)) {
+            if (!mutualPairs.has(`${k1}\u0000${k2}`)) {
               const a = k1 === oKey ? o : partner;
               const b = k1 === oKey ? partner : o;
-              mutualPairs.set(`${k1} ${k2}`, { a, b });
+              mutualPairs.set(`${k1}\u0000${k2}`, { a, b });
             }
             (suppress.get(oKey) ?? suppress.set(oKey, new Set()).get(oKey)!).add(tKey);
           }
@@ -1012,7 +1016,7 @@ export class CharacterValidationService {
         }
 
         for (const o of owners) {
-          const sup = suppress.get(normName(o.source));
+          const sup = suppress.get(o.key);
           const reqs = sup ? o.reqs?.filter((r) => !(isPlainForbidden(r) && sup.has(normName(r.name)))) : o.reqs;
           const ast = buildPrerequisite(reqs);
           if (!ast) continue;
@@ -1028,49 +1032,28 @@ export class CharacterValidationService {
     };
   }
 
-  /** Ahnenblut gating: an ancestral-blood BENEFIT option (e.g. Dickes Fell) is only allowed if the
-   *  character's matching Ahnenblut-(Ahn) advantage of the SAME blood group has one of the required
-   *  ancestor types chosen. Data: SelectionOption.requiresAncestor (generated from the benefit's Regel
-   *  "Voraussetzungen:" line), keyed to the ancestor selection (AhnenblutAhnArray) via shared selection.param.
-   *  When no ancestor type is chosen at all, the generic requirementRule ("benötigt Feenblut (Ahn)") applies. */
+  /** Ahnenblut gating: an ancestral-blood BENEFIT option (e.g. Majestätsstimme) is only allowed if the
+   *  character's ancestry advantage of the SAME blood group ("Drachenblut (Ahn)") has one of the
+   *  required ancestor types chosen. Data: SelectionOption.requiresAncestor (generated from the benefit's
+   *  "Voraussetzungen:" line). The UI still lets the player pick any option — this rule reports it.
+   *  When no ancestor type is chosen at all, the generic requirementRule ("benötigt Drachenblut (Ahn)")
+   *  applies. Several DIFFERENT benefits are fine (selection.maxCount); one ancestry only (maxCount 1). */
   private ancestralBloodOptionRule(): ValidationRule {
-    const catalog = ADVANTAGE;
-    // blood group (selection.param, e.g. "Feen") → the Ahnenblut-(Ahn) base advantage that picks the type.
-    const ancestorBaseByGroup = new Map<string, Advantage>();
-    for (const a of catalog) if (a.selection?.id === 'AhnenblutAhnArray' && a.selection.param) ancestorBaseByGroup.set(a.selection.param, a);
-    const baseOf = (name: string): Advantage | undefined => catalog.find((c) => c.name === getAdvantageBaseName(name));
     return {
       id: 'ancestral-blood-option',
       check(_character: Character, ctx: ValidationContext): ValidationResult[] {
         const results: ValidationResult[] = [];
-        // group → the ancestor-type slug the character actually picked (from the AhnenblutAhnArray advantage).
-        const chosenAncestor = new Map<string, string>();
         for (const a of ctx.picks.advantages) {
-          const base = baseOf(a.name);
-          if (base?.selection?.id === 'AhnenblutAhnArray' && base.selection.param) {
-            const q = getAdvantageQualifier(a.name);
-            if (q) chosenAncestor.set(base.selection.param, q);
-          }
-        }
-        for (const a of ctx.picks.advantages) {
-          const base = baseOf(a.name);
-          if (base?.selection?.id !== 'AhnenblutArray' || !base.selection.param) continue;
-          const q = getAdvantageQualifier(a.name);
-          if (!q) continue;
-          const opt = selectionOptionsFor(base).find((o) => o.name === q);
-          const req = opt?.requiresAncestor;
-          if (!req?.length) continue;
-          const group = base.selection.param;
-          const chosen = chosenAncestor.get(group);
-          if (!chosen || req.includes(chosen)) continue; // no type yet (generic rule covers it) or satisfied
-          const ancBase = ancestorBaseByGroup.get(group);
-          const allowed = req.map((r) => (ancBase ? selectionOptionsFor(ancBase).find((o) => o.name === r)?.label : undefined) ?? r);
-          const bloodLabel = (ancBase?.label ?? 'Ahnenblut').replace(/\s*\(Ahn\)\s*$/, '');
+          const group = benefitGroupOf(a.name);
+          const opt = group ? benefitOptionOf(a.name) : undefined;
+          if (!group || !opt) continue;
+          const chosen = chosenAncestorOf(group, ctx.picks.advantages);
+          if (!chosen || ancestorAllows(opt, chosen)) continue; // no type yet (generic rule covers it) or satisfied
           results.push({
             ruleId: 'ancestral-blood-option',
             severity: 'error',
             category: 'prerequisite',
-            message: `„${opt?.label ?? q}" ist nur mit ${bloodLabel} (${allowed.join(' oder ')}) wählbar`,
+            message: `„${opt.label}" passt nicht zu ${bloodLabel(group)} (${ancestorLabel(group, chosen)}) – ${ancestorRestriction(group, opt)}`,
             source: a.name,
           });
         }

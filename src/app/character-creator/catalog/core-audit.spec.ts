@@ -38,8 +38,9 @@ describe('core-data audit: selections', () => {
   // generator can't resolve them via the normal path — the SF UI renders a free-text input instead.
   // Any NEW empty selection outside this allowlist fails the audit (regression guard).
   const KNOWN_EMPTY_SELECTION_SOURCES = new Set([
-    'OrtArray', 'RegionArray', 'FuchsArray', 'DialektArray', 'TierArtArray', 'GliederArray',
-    // SpeziesArray (Anatomie) + VorstellungArray (Beeindruckende Vorstellung) are curated-filled in the generator.
+    'OrtArray', 'RegionArray', 'DialektArray', 'TierArtArray', 'GliederArray',
+    // SpeziesArray (Anatomie), VorstellungArray (Beeindruckende Vorstellung) and FuchsArray (Füchsisch:
+    // allgemein / regional) are curated-filled in the generator.
   ]);
 
   it('every catalog selection resolves to options (except documented free-text/backlog sources)', () => {

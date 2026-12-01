@@ -41,9 +41,8 @@ export interface Advantage extends NamedEntry {
   mandatory?: boolean;
   /** Character-local total-AP override (GM ruling). When set, replaces the computed cost. */
   costOverride?: number;
-  /** Verbatim "Voraussetzung(en):" rule text from the PDF, for display (narrative conditions). */
-  prerequisiteText?: string;
-  /** Structured, machine-checkable prerequisites (parsed at build time from prerequisiteText). */
+  /** Structured, machine-checkable prerequisites, parsed at build time from the PDF "Voraussetzung(en):"
+   *  prose. The prose itself is never shipped (copyright); the rule text lives behind `url`. */
   requirements?: Requirement[];
   speciesRestriction?: string[];
   type?: string; // PDF category: 'Profan' | 'Magisch' | 'Karmal'

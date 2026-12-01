@@ -5,7 +5,6 @@ import { NamedEntry, SourceReference } from './base-creation.model';
 // prerequisites resolve structurally.
 export interface TalentStyle extends NamedEntry {
   cost: number; // AP
-  rule?: string; // verbatim "Regel:" text
   /** Labels of the extended skill SFs this style grants (cross-match for "passender Talentstil"). */
   styleGrants?: string[];
   sources?: SourceReference[];

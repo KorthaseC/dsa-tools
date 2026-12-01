@@ -70,7 +70,8 @@ const TOOLS = [
     label: 'Pop-out-Maske',
     key: 'B',
     icon: 'pi pi-pencil',
-    help: 'Die Maske legt fest, was vor dem Ring liegt und aus der Münze herausragt. Sie ist automatisch vorbelegt – male nach, wo es nicht passt.',
+    // Shown after the hint of the brush mode (`maskOptions`), which says what painting does.
+    help: 'Die Maske ist automatisch vorbelegt – male nur nach, wo es nicht passt.',
   },
   {
     id: 'break',
@@ -276,11 +277,7 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
     return this.cutoutBusy;
   }
 
-  public get activeTool(): (typeof TOOLS)[number] {
-    return TOOLS.find((entry) => entry.id === this.tool)!;
-  }
-
-  /** What the chosen mode of the mask brush does, shown under its buttons (a tooltip would not show on a touch screen). */
+  /** What the chosen mode of the mask brush does, shown in the tool's help (a tooltip would not show on a touch screen). */
   public get maskHint(): string {
     return this.maskOptions.find((option) => option.value === this.maskMode)!.hint;
   }
@@ -314,6 +311,18 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
   }
 
   /** Label above the progress bar while the background is being removed. */
+  /**
+   * Address of the settings page with the graphics acceleration switch, for browsers whose address is
+   * known (Chrome and its relatives that accept chrome:// addresses, Edge); null elsewhere.
+   */
+  public get accelerationSettings(): string | null {
+    const agent = navigator.userAgent;
+    if (/\bEdg\//.test(agent)) {
+      return 'edge://settings/system';
+    }
+    return /\b(Chrome|Chromium)\//.test(agent) && !/\b(OPR|Vivaldi)\//.test(agent) ? 'chrome://settings/system' : null;
+  }
+
   public get cutoutProgressLabel(): string {
     switch (this.cutoutService.phase()) {
       case 'download':
@@ -321,7 +330,8 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
       case 'init':
         return 'KI-Modell wird vorbereitet …';
       default:
-        return 'Figur wird erkannt …';
+        // Without WebGPU the model runs on the CPU, which takes a while; without a hint it looks stuck.
+        return this.cutoutService.device() === 'wasm' ? 'Figur wird erkannt … Ohne Grafikkarte kann das bis zu einer Minute dauern.' : 'Figur wird erkannt …';
     }
   }
 
@@ -375,6 +385,9 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
     const ownMask = maskFromAlpha(picture, this.brush.width, this.brush.height);
     if (ownMask) {
       this.useMask(ownMask);
+    } else {
+      // Whether the cut-out can use the graphics card is shown before anything is downloaded.
+      this.cutoutService.checkBackend();
     }
     // The history starts with the picture as it is first shown.
     this.history.reset(this.snapshot());

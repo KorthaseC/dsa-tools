@@ -70,9 +70,9 @@ export const ALL_CEREMONIES: Ceremony[] = [
     sources: [{"book":"AG2","page":91},{"book":"DIL","page":241},{"book":"KRW","page":135}],
     extensions: [
       { name: "groesserestadt", label: "Größere Stadt", apCost: 4, requiredSkillValue: 8 },
-      { name: "praiosordnung", label: "Praios… Ordnung", apCost: 4, requiredSkillValue: 10 },
+      { name: "praiosordnung", label: "Praios’ Ordnung", apCost: 4, requiredSkillValue: 10 },
       { name: "nochgroesserestadt", label: "Noch größere Stadt", apCost: 8, requiredSkillValue: 12, requires: ["groesserestadt"] },
-      { name: "praioswille", label: "Praios… Wille", apCost: 8, requiredSkillValue: 14 },
+      { name: "praioswille", label: "Praios’ Wille", apCost: 8, requiredSkillValue: 14 },
       { name: "permanentewirkung", label: "Permanente Wirkung", apCost: 12, requiredSkillValue: 16 },
     ],
   },
@@ -663,7 +663,7 @@ export const ALL_CEREMONIES: Ceremony[] = [
     url: "https://dsa.ulisses-regelwiki.de/zeremonie.html?zeremonie=Empf%C3%A4ngnis+des+Korsmals",
     sources: [{"book":"DIL","page":267}],
     extensions: [
-      { name: "graqualosvermittlung", label: "Graqualos… Vermittlung", apCost: 10, requiredSkillValue: 8 },
+      { name: "graqualosvermittlung", label: "Graqualos’ Vermittlung", apCost: 10, requiredSkillValue: 8 },
     ],
   },
   {
