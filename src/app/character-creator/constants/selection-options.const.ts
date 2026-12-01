@@ -43596,7 +43596,8 @@ export const SELECTION_OPTIONS: Record<string, SelectionOption[]> = {
     {
       "name": "regional",
       "label": "Regional",
-      "cost": 1
+      "cost": 1,
+      "freeText": "Region / Stadt"
     }
   ],
   "VorstellungArray": [

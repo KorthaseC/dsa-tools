@@ -95,6 +95,40 @@ handle @kartenpaket {
 Check: `curl -sI https://dsa-tools.de/assets/atlas/kartenpaket/dataset.json | grep -i cache-control`
 must show `no-cache`.
 
+## Atlas map tiles (Kartenpaket mode)
+
+The Kramer map of the atlas's Kartenpaket mode is 418 WebP tiles (≈ 12 MB). They are **not** in the
+repository or the app deploy: they never change with the app, so they live in a folder on the server
+and are uploaded once. Only `dataset.json`, `meta.json` and the logo stay in
+`src/assets/atlas/kartenpaket/`. The tiles were in the repository up to commit `18c4da9` and can be
+restored from there (`git checkout 18c4da9 -- src/assets/atlas/kartenpaket/tiles`, then copy them out).
+
+1. The upload folder is `../dsa-tools-tiles/` (outside the repo). It holds `kramer-v1/base/<z>/<x>/<y>.webp`
+   and a `SOURCE.txt`.
+2. Copy the *content* of that folder to `/var/www/atlas-tiles/` on the server, e.g.
+   `rsync -av ../dsa-tools-tiles/ server:/var/www/atlas-tiles/`.
+3. Caddy, live **and** dev, before `import angular_static` (next to the `/models` block):
+
+   ```
+   handle_path /atlas-tiles/* {
+       root * /var/www/atlas-tiles
+       header Cache-Control "public, max-age=31536000, immutable"
+       file_server
+   }
+   ```
+
+4. Check: `curl -sI https://dsa-tools.de/atlas-tiles/kramer-v1/base/0/0/0.webp` must answer `200` with
+   `Content-Type: image/webp`.
+
+- **Order:** upload the tiles and set up Caddy first, then deploy the app. Otherwise the Kartenpaket
+  map stays blank (routes and places still work).
+- **A changed map** gets a new folder (`kramer-v2`) and `KARTENPAKET_TILES` in
+  `src/app/atlas/atlas-state.service.ts` changes with it: browsers cache the tiles for good, and
+  `dataset.json`'s coordinates belong to exactly one map.
+- **Locally:** `npm start` (and `npm run start:dev`) forward `/atlas-tiles` to the live site
+  (`proxy.models.mjs`), like `/models`. Without the live site: serve a folder holding
+  `atlas-tiles/` (a copy of `../dsa-tools-tiles/`) on port 8090 and run `MODELS_ORIGIN=http://localhost:8090 npm start`.
+
 ## Self-hosted AI models (token generator)
 
 "Figur freistellen" in the token generator runs BiRefNet lite in the browser. The models and the ONNX

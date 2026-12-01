@@ -6,6 +6,9 @@ export interface SelectionOption {
   name: string;
   label: string;
   cost?: number; // per-option AP cost, when it differs between options
+  /** Label of a free-text detail only this option needs (regional Füchsisch: the city). An entry-level
+   *  `freeText` applies to every option instead. Stored like it, as the ref's `area`. */
+  freeText?: string;
   /** Steigerungsfaktor (A–E) of the underlying skill, for SF-priced advantages (Begabung, Unfähig, …). */
   factor?: string;
   /** Kontakt only — Einfluss (E) and Zuverlässigkeit (Z) of the contact. Play-relevant values that also

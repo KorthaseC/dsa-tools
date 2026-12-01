@@ -5,7 +5,8 @@
  * - `import`: the user's own copy of the "DSA 5 Atlas / Magna Carta" Foundry module (BYOD), kept
  *   in IndexedDB — nothing of it ships.
  * - `kartenpaket`: the Kramer map of the Ulisses "Kartenpaket" (fan licence) with a dataset derived
- *   from that map, shipped under assets/atlas/kartenpaket/ (see its provenance fields).
+ *   from that map. The dataset ships under assets/atlas/kartenpaket/ (see its provenance fields), the
+ *   map tiles come from a folder on our server (KARTENPAKET_TILES).
  *
  * Coordinates are pixels of the full-resolution map of the source (origin top-left, y pointing down).
  */

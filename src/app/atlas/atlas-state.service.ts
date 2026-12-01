@@ -3,8 +3,15 @@ import { AtlasDbService } from './data/atlas-db.service';
 import { AtlasDataset, AtlasMeta, AtlasSource } from './models/atlas.models';
 import { buildGraph } from './routing/graph';
 
-/** Where the shipped Kartenpaket map lives (dataset.json, meta.json, tiles/, fanprojekt-logo.webp). */
+/** Where the shipped Kartenpaket data lives (dataset.json, meta.json, fanprojekt-logo.webp). */
 export const KARTENPAKET_PATH = 'assets/atlas/kartenpaket';
+/**
+ * Where the Kartenpaket tiles (Kramer map) are served from: a folder on our server, uploaded once and
+ * not part of the app deploy (see "Atlas map tiles" in the README). The folder name carries a version:
+ * the server lets browsers cache the tiles for good, and dataset.json's coordinates belong to exactly
+ * this map, so changed tiles get a new folder (kramer-v2, …) and this constant changes with them.
+ */
+export const KARTENPAKET_TILES = '/atlas-tiles/kramer-v1';
 const SOURCE_KEY = 'dsa-tools-atlas-source';
 
 /**

@@ -1,5 +1,5 @@
 import type * as Leaflet from 'leaflet';
-import { KARTENPAKET_PATH } from '../atlas-state.service';
+import { KARTENPAKET_PATH, KARTENPAKET_TILES } from '../atlas-state.service';
 import { AtlasMeta, TileLayerInfo } from '../models/atlas.models';
 
 /**
@@ -71,7 +71,7 @@ export function tileLayerOptions(info: TileLayerInfo, bounds: Leaflet.LatLngBoun
   };
 }
 
-/** Kartenpaket tiles are plain files next to the app. */
+/** Kartenpaket tiles are plain files on our server, outside the app (KARTENPAKET_TILES). */
 export function kartenpaketTileLayer(L: L, info: TileLayerInfo, bounds: Leaflet.LatLngBounds): Leaflet.TileLayer {
   return L.tileLayer(kartenpaketTileUrl(info.id, '{z}', '{x}', '{y}'), tileLayerOptions(info, bounds));
 }
@@ -185,5 +185,5 @@ function hasRules(link: HTMLLinkElement): boolean {
 }
 
 function kartenpaketTileUrl(layer: string, z: number | string, x: number | string, y: number | string): string {
-  return `${KARTENPAKET_PATH}/tiles/${layer}/${z}/${x}/${y}.webp`;
+  return `${KARTENPAKET_TILES}/${layer}/${z}/${x}/${y}.webp`;
 }

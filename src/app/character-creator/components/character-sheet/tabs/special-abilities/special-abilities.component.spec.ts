@@ -1,5 +1,45 @@
 import { TestBed } from '@angular/core/testing';
 import { SpecialAbilitiesComponent } from './special-abilities.component';
+import { ALL_SPECIAL_ABILITIES } from '../../../../constants/special-ability.const';
+import { createEmptyCharacter } from '../../../../models/base-creation.model';
+import { CharacterStateService } from '../../../../services/character-state.service';
+
+describe('SpecialAbilitiesComponent — free-text detail per option (Füchsisch)', () => {
+  let component: SpecialAbilitiesComponent;
+  let state: CharacterStateService;
+  const sa = (name: string) => ALL_SPECIAL_ABILITIES.find((s) => s.name === name);
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [SpecialAbilitiesComponent] }).compileComponents();
+    component = TestBed.createComponent(SpecialAbilitiesComponent).componentInstance;
+    state = TestBed.inject(CharacterStateService);
+    state.character.set(createEmptyCharacter());
+  });
+
+  it('asks for a city only for regional Füchsisch, not for the general one', () => {
+    expect(component.detailLabel({ name: 'fuechsisch', param: 'regional' }, sa('fuechsisch'))).toBe('Region / Stadt');
+    expect(component.detailLabel({ name: 'fuechsisch', param: 'allgemein' }, sa('fuechsisch'))).toBeNull();
+    expect(component.detailLabel({ name: 'fuechsisch', param: '' }, sa('fuechsisch'))).toBeNull();
+  });
+
+  it('keeps asking for the Anwendungsgebiet of a Fertigkeitsspezialisierung, talent chosen or not', () => {
+    const spez = sa('fertigkeitsspezialisierung');
+    expect(component.detailLabel({ name: 'fertigkeitsspezialisierung', param: '' }, spez)).toBe('Anwendungsgebiet');
+    expect(component.detailLabel({ name: 'fertigkeitsspezialisierung', param: 'Etikette' }, spez)).toBe('Anwendungsgebiet');
+  });
+
+  it('drops the city when regional Füchsisch becomes general, and keeps it the other way round', () => {
+    state.updateSpecialAbilities('general', () => [{ name: 'fuechsisch', param: 'regional', area: 'Gareth' }]);
+    component.setParam('general', 0, 'allgemein');
+    const general = state.picks().specialAbilities.general[0];
+    expect(general.param).toBe('allgemein');
+    expect(general.area).toBeUndefined();
+
+    state.updateSpecialAbilities('general', () => [{ name: 'fuechsisch', param: 'regional', area: 'Gareth' }]);
+    component.setParam('general', 0, 'regional');
+    expect(state.picks().specialAbilities.general[0].area).toBe('Gareth');
+  });
+});
 
 describe('SpecialAbilitiesComponent — Anwendungsgebiet suggestions', () => {
   let component: SpecialAbilitiesComponent;

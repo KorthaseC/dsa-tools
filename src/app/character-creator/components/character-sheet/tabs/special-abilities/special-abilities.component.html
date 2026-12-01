@@ -42,21 +42,27 @@
               </ng-template>
             </p-select>
           }
-          @if (e.sa?.freeText; as areaLabel) {
-            <!-- Second detail (Fertigkeitsspezialisierung: the Anwendungsgebiet). Editable on purpose:
-                 the list suggests the chosen talent's areas, but a house-rule area can still be typed. -->
-            <p-select
-              [ngModel]="e.ref.area ?? ''"
-              (ngModelChange)="setArea(b.key, e.index, $event ?? '')"
-              [options]="areaOptions(e.ref)"
-              optionLabel="label"
-              optionValue="value"
-              [editable]="true"
-              [placeholder]="areaLabel"
-              appendTo="body"
-              panelStyleClass="c-sa-option-panel"
-              class="c-sa-area"
-            />
+          @if (detailLabel(e.ref, e.sa); as areaLabel) {
+            @let suggestions = areaOptions(e.ref);
+            @if (suggestions.length) {
+              <!-- Second detail (Fertigkeitsspezialisierung: the Anwendungsgebiet). Editable on purpose:
+                   the list suggests the chosen talent's areas, but a house-rule area can still be typed. -->
+              <p-select
+                [ngModel]="e.ref.area ?? ''"
+                (ngModelChange)="setArea(b.key, e.index, $event ?? '')"
+                [options]="suggestions"
+                optionLabel="label"
+                optionValue="value"
+                [editable]="true"
+                [placeholder]="areaLabel"
+                appendTo="body"
+                panelStyleClass="c-sa-option-panel"
+                class="c-sa-area"
+              />
+            } @else {
+              <!-- Nothing to suggest (regional Füchsisch: any city): a plain text field, not an empty dropdown. -->
+              <input pInputText [ngModel]="e.ref.area ?? ''" (ngModelChange)="setArea(b.key, e.index, $event)" [placeholder]="areaLabel" class="c-sa-area" />
+            }
           }
           @if (needsParamText(e.ref.name, e.sa)) {
             <input pInputText [ngModel]="e.ref.param ?? ''" (ngModelChange)="setParam(b.key, e.index, $event)" placeholder="Auswahl …" class="c-sa-param" />

@@ -608,7 +608,6 @@ export const GENERAL_SPECIAL_ABILITIES: SpecialAbility[] = [
     cost: 3,
     category: SpecialAbilityCategory.General,
     requirements: [{ type: "talent", name: "Gassenwissen", min: 8, text: "Gassenwissen 8" }, { type: "disadvantage", name: "blind", forbidden: true, text: "kein Nachteil Blind" }],
-    freeText: "Region / Stadt",
     selection: { id: "FuchsArray" },
     sources: [{"book":"KHE","page":420},{"book":"KSC","page":256},{"book":"RGW","page":217}],
     url: "https://dsa.ulisses-regelwiki.de/SF_F%C3%BCchsisch.html",

@@ -1670,9 +1670,10 @@ const CURATED_SA_REQ = new Map([
   ['handwerkskunst', { costBySteigerungsfaktor: true }],
   // Füchsisch — the PDF cost "1/3" is two prices: regional Füchsisch (one city's Zinken, optional rule,
   // may be taken once per city) 1 AP, general Füchsisch 3 AP. FuchsArray only offers a "(Region)"
-  // placeholder, so the two variants are curated in SELECTION_OPTIONS['FuchsArray'] (per-option cost)
-  // and the city/region becomes the free-text detail. Base cost = the general (standard) variant.
-  ['fuechsisch', { cost: 3, freeText: 'Region / Stadt' }],
+  // placeholder, so the two variants are curated in SELECTION_OPTIONS['FuchsArray'] (per-option cost).
+  // Only the regional variant names a city, so that option carries the free-text detail, not the SA.
+  // Base cost = the general (standard) variant.
+  ['fuechsisch', { cost: 3 }],
 ]);
 // Slugs to drop entirely from the generated SA catalogs (redundant/duplicate PDF concepts).
 const CURATED_SA_REMOVE = new Set([
@@ -3186,11 +3187,11 @@ SELECTION_OPTIONS['SinnArray:eingeschrankt'] = [
   { name: 'tastsinn', label: 'Tastsinn', cost: -2 },
 ];
 
-// Füchsisch: general (3 AP) vs. regional (1 AP, one city — the city is the SA's free-text detail). The
+// Füchsisch: general (3 AP) vs. regional (1 AP, one city — named in the option's free-text detail). The
 // PDF's FuchsArray holds only a "(Region)" placeholder; set unconditionally so the prices always apply.
 SELECTION_OPTIONS['FuchsArray'] = [
   { name: 'allgemein', label: 'Allgemein', cost: 3 },
-  { name: 'regional', label: 'Regional', cost: 1 },
+  { name: 'regional', label: 'Regional', cost: 1, freeText: 'Region / Stadt' },
 ];
 optTotal += 2;
 

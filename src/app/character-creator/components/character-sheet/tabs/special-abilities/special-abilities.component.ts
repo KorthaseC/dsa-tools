@@ -153,8 +153,28 @@ export class SpecialAbilitiesComponent {
     this.state.updateSpecialAbilities(bucket, (list) => list.map((r) => (r.name === name ? { ...r, lvl: lvl ?? 1 } : r)));
   }
 
+  /**
+   * Picks the sub-option. A detail the new choice no longer asks for is dropped: it would still be printed
+   * on the sheet (general Füchsisch with a city: "allgemein: Gareth").
+   */
   setParam(bucket: BucketKey, index: number, param: string): void {
-    this.state.updateSpecialAbilities(bucket, (list) => list.map((r, i) => (i === index ? { ...r, param } : r)));
+    this.state.updateSpecialAbilities(bucket, (list) =>
+      list.map((r, i) => {
+        if (i !== index) return r;
+        const next = { ...r, param };
+        return this.detailLabel(next, SA_MAP.get(r.name)) ? next : { ...next, area: undefined };
+      })
+    );
+  }
+
+  /**
+   * Label of the free-text detail a row needs, or null when it needs none: the SA's own (the
+   * Anwendungsgebiet of a Fertigkeitsspezialisierung) or the chosen option's (regional Füchsisch: the
+   * city; general Füchsisch has none).
+   */
+  detailLabel(ref: SpecialAbilityRef, sa?: SpecialAbility): string | null {
+    const option = sa?.selection ? selectionOptionsFor(sa).find((o) => o.name === ref.param) : undefined;
+    return sa?.freeText ?? option?.freeText ?? null;
   }
 
   /**
