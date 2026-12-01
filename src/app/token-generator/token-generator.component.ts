@@ -11,7 +11,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { ButtonModule } from 'primeng/button';
@@ -24,7 +24,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { PageIntroComponent } from '../shared/page-intro/page-intro.component';
 
 import { toggleBloodSpot } from './token-blood';
-import { TokenBrush } from './token-brush';
+import { TokenBrush, type BrushTip } from './token-brush';
 import { TokenCutoutService } from './token-cutout.service';
 import { INJURY_STAGES, toggleBreak, type RingBreak } from './token-damage';
 import { encodeImage, renderStill } from './token-export';
@@ -71,7 +71,7 @@ const TOOLS = [
     key: 'B',
     icon: 'pi pi-pencil',
     // Shown after the hint of the brush mode (`maskOptions`), which says what painting does.
-    help: 'Die Maske ist automatisch vorbelegt – male nur nach, wo es nicht passt.',
+    help: 'Male nur nach, wo die Automatik nicht passt.',
   },
   {
     id: 'break',
@@ -99,6 +99,10 @@ const TOOLS = [
 type Tool = (typeof TOOLS)[number]['id'];
 /** What the mask brush does: bring to the front, send behind the ring, or hand a place back to the automatic rule. */
 type MaskMode = 'front' | 'back' | 'auto';
+/** How the mask brush paints: with a hard or a soft edge, or as a paint bucket that fills an enclosed area. */
+type MaskTip = BrushTip | 'fill';
+/** Help of the mask tool while it fills, in place of the general one. About as long, so the bar keeps its height. */
+const FILL_HELP = 'Füllen: Klicke in eine rundum angemalte Fläche.';
 
 /** Mouse cursor over the canvas per tool. */
 const CURSORS: Record<Tool, string> = { view: 'grab', move: 'move', mask: 'crosshair', break: 'crosshair', blood: 'crosshair', particles: 'crosshair' };
@@ -124,6 +128,7 @@ const TYPING_TARGETS = 'input:not([type=range]):not([type=checkbox]), textarea, 
   imports: [
     PageIntroComponent,
     TokenExportComponent,
+    NgTemplateOutlet,
     FormsModule,
     ButtonModule,
     FileUploadModule,
@@ -140,6 +145,8 @@ const TYPING_TARGETS = 'input:not([type=range]):not([type=checkbox]), textarea, 
     '(document:keydown)': 'onKeyDown($event)',
     '(document:keyup)': 'onKeyUp($event)',
     '(window:resize)': 'fitView()',
+    // The brush menu closes on a click beside it.
+    '(document:pointerdown)': 'onDocumentPointerDown($event)',
     // The key-up of a space bar held while the window loses focus never arrives.
     '(window:blur)': 'spaceDown = false',
   },
@@ -176,6 +183,13 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
     { label: 'Malen', value: false },
     { label: 'Radieren', value: true },
   ];
+  private readonly tipOptions: { label: string; value: MaskTip; disabled?: boolean }[] = [
+    { label: 'Hart', value: 'hard' },
+    { label: 'Weich', value: 'soft' },
+    { label: 'Füllen', value: 'fill' },
+  ];
+  /** With »Automatik« there is nothing to fill: it only takes paint away. */
+  private readonly tipOptionsWithoutFill = this.tipOptions.map((option) => ({ ...option, disabled: option.value === 'fill' }));
   public readonly injuryOptions = INJURY_STAGES.map((stage, value) => ({ label: `${value} · ${stage.label} (${stage.hint})`, value }));
   public readonly themeOptions = Object.entries(PARTICLE_THEMES).map(([value, theme]) => ({ label: theme.label, value: value as ParticleThemeId }));
   public readonly placementOptions = [{ label: 'Standard', value: null }, ...Object.entries(PLACEMENT_LABELS).map(([value, label]) => ({ label, value }))];
@@ -187,6 +201,14 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
   /** Brush diameter in logical token units. */
   public brushSize = 44;
   public maskMode: MaskMode = 'front';
+  public brushTip: MaskTip = 'hard';
+  /**
+   * The brush menu a right click opens at the mouse, placed in pixels of the editor column towards the side
+   * with room; `at` is the logical point it was opened over, where a new size is shown.
+   */
+  public quickMenu: { left: number | null; right: number | null; top: number | null; bottom: number | null; at: [number, number] } | null = null;
+  /** Short notice over the canvas, e.g. why a fill did nothing. */
+  public canvasNotice: string | null = null;
   /** Particle brush: removes the painted area instead of adding to it. Alt does the same for a single stroke. */
   public brushErase = false;
   /** Limits strokes on the mask to the detected figure, so rough painting is enough. */
@@ -225,7 +247,10 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
   private detach: (() => void) | null = null;
 
   private readonly pointers = new Map<number, { x: number; y: number }>();
-  private gesture: 'picture' | 'view' | 'paint' | 'click' | null = null;
+  private gesture: 'picture' | 'view' | 'paint' | 'click' | 'fill' | null = null;
+  /** Where a right click started. Cleared once the mouse moves: then it drags the view instead of opening the brush menu. */
+  private rightClick: { x: number; y: number } | null = null;
+  private noticeTimer?: ReturnType<typeof setTimeout>;
   public spaceDown = false;
   private overCanvas = false;
   private drawScheduled = false;
@@ -264,6 +289,7 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.detach?.();
     clearTimeout(this.fileTimer);
+    clearTimeout(this.noticeTimer);
     this.animate = false;
   }
 
@@ -277,14 +303,33 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
     return this.cutoutBusy;
   }
 
-  /** What the chosen mode of the mask brush does, shown in the tool's help (a tooltip would not show on a touch screen). */
-  public get maskHint(): string {
-    return this.maskOptions.find((option) => option.value === this.maskMode)!.hint;
+  /**
+   * The help line of a tool. The mask's starts with what the chosen mode does (a tooltip would not show on a
+   * touch screen) and ends with how to fill while the paint bucket is chosen.
+   */
+  public helpOf(entry: (typeof TOOLS)[number]): string {
+    if (entry.id !== 'mask') {
+      return entry.help;
+    }
+    const mode = this.maskOptions.find((option) => option.value === this.maskMode)!.hint;
+    return `${mode} ${this.brushTip === 'fill' ? FILL_HELP : entry.help}`;
   }
 
-  /** Tools that work at the size of the brush and show its outline. */
-  private get usesBrush(): boolean {
+  public get tipChoices(): { label: string; value: MaskTip; disabled?: boolean }[] {
+    return this.maskMode === 'auto' ? this.tipOptionsWithoutFill : this.tipOptions;
+  }
+
+  /** Tools that work at the size of the brush; a right click opens the brush menu in them. */
+  public get usesBrush(): boolean {
     return this.tool === 'mask' || this.tool === 'particles' || this.tool === 'blood';
+  }
+
+  /** What the mouse does beside the left button, shown next to the shortcuts. */
+  public get mouseHint(): string {
+    if (this.tool === 'move') {
+      return 'Strg + Mausrad zoomt · rechte Maustaste zieht';
+    }
+    return this.usesBrush ? 'Rechtsklick: Pinsel · rechts ziehen verschiebt' : 'Mausrad zoomt · rechte Maustaste zieht';
   }
 
   public get canUndo(): boolean {
@@ -538,15 +583,26 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
 
   public setTool(tool: Tool): void {
     this.tool = tool;
+    this.quickMenu = null;
     this.hideCursor();
     this.scheduleDraw();
   }
 
-  /** Sets the brush size from its slider (0..100) or directly, and shows the result in the middle of the canvas. */
+  /**
+   * Sets the brush size from its slider (0..100) or directly, and shows the result: where the brush menu was
+   * opened, otherwise in the middle of the canvas.
+   */
   public setBrushSize(size: number, fromSlider = false): void {
     const wanted = fromSlider ? BRUSH_SIZES.min * (BRUSH_SIZES.max / BRUSH_SIZES.min) ** (size / 100) : size;
     this.brushSize = Math.max(BRUSH_SIZES.min, Math.min(BRUSH_SIZES.max, Math.round(wanted) || BRUSH_SIZES.min));
-    this.showCursor(TOKEN_SIZE / 2, TOKEN_SIZE / 2);
+    this.showCursor(...(this.quickMenu?.at ?? [TOKEN_SIZE / 2, TOKEN_SIZE / 2]));
+  }
+
+  /** A click anywhere beside the brush menu closes it (a click on the canvas is handled in onPointerDown). */
+  public onDocumentPointerDown(event: PointerEvent): void {
+    if (this.quickMenu && !(event.target as Element | null)?.closest('.quick-menu')) {
+      this.quickMenu = null;
+    }
   }
 
   public undo(): void {
@@ -578,6 +634,12 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
   }
 
   public onKeyDown(event: KeyboardEvent): void {
+    // Escape closes the brush menu first, even from its number field, and leaves the tool as it is.
+    if (event.key === 'Escape' && this.quickMenu) {
+      this.quickMenu = null;
+      event.preventDefault();
+      return;
+    }
     const target = event.target as HTMLElement | null;
     if (!this.imageLoaded || target?.closest?.(TYPING_TARGETS)) {
       return;
@@ -636,12 +698,13 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
   }
 
   /** Runs something that may add a step to the brush, and files that step in the history. */
-  private withBrushStep(action: () => void): void {
+  private withBrushStep<T>(action: () => T): T {
     const before = this.brush?.strokes;
-    action();
+    const result = action();
     if (this.brush && this.brush.strokes !== before) {
       this.history.fileOutside(this.snapshot());
     }
+    return result;
   }
 
   /** Carries out what the history says: a brush stroke steps by itself, anything else is restored. */
@@ -723,8 +786,17 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
   }
 
   private onPointerDown(event: PointerEvent): void {
+    // A click beside the open brush menu only closes it; a right click opens it again at the new place.
+    if (this.quickMenu) {
+      this.quickMenu = null;
+      this.refresh();
+      if (event.button !== 2) {
+        return;
+      }
+    }
     this.attachedCanvas?.setPointerCapture(event.pointerId);
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    this.rightClick = null;
     if (this.pointers.size > 1) {
       // A second finger turns the gesture into a pinch; a stroke that had just begun is dropped.
       this.brush?.cancel();
@@ -732,11 +804,17 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
       this.scheduleDraw();
     } else if (this.tool === 'view' || this.spaceDown || event.button > 0) {
       // Looking around works with every tool: right or middle mouse button, or the space bar held down.
+      // A right click that does not move opens the brush menu instead (onPointerUp).
       this.gesture = 'view';
+      if (event.button === 2 && this.usesBrush) {
+        this.rightClick = { x: event.clientX, y: event.clientY };
+      }
     } else if (this.tool === 'move') {
       this.gesture = 'picture';
     } else if (this.tool === 'break' || this.tool === 'blood') {
       this.gesture = 'click';
+    } else if (this.tool === 'mask' && this.brushTip === 'fill') {
+      this.gesture = 'fill';
     } else if (this.brush) {
       this.gesture = 'paint';
       const onMask = this.tool === 'mask';
@@ -744,19 +822,26 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
       // Only bringing to the front is limited to the figure. Sending back must take everything under
       // the brush, or the soft edge of the figure would stay behind as a faint outline.
       const onFigure = onMask && this.maskMode === 'front' && this.smartBrush;
-      this.brush.begin(onMask ? (this.maskMode === 'back' ? 'back' : 'front') : 'particles', erase, onFigure ? (this.source?.maskCanvas ?? null) : null);
+      const target = onMask ? (this.maskMode === 'back' ? 'back' : 'front') : 'particles';
+      // The particle area only counts where it is painted solidly, so a soft edge would make no difference there.
+      const tip = onMask && this.brushTip === 'soft' ? 'soft' : 'hard';
+      this.brush.begin(target, erase, onFigure ? (this.source?.maskCanvas ?? null) : null, tip);
       this.paintAt(event);
     }
   }
 
   private onPointerMove(event: PointerEvent): void {
     this.overCanvas = true;
-    if (this.usesBrush && event.pointerType !== 'touch') {
+    // The paint bucket fills from a point: the round outline of the brush would only mislead.
+    if (this.usesBrush && !(this.tool === 'mask' && this.brushTip === 'fill') && event.pointerType !== 'touch') {
       this.showCursor(...this.toLogical(event.clientX, event.clientY));
     }
     const previous = this.pointers.get(event.pointerId);
     if (!previous) {
       return;
+    }
+    if (this.rightClick && Math.hypot(event.clientX - this.rightClick.x, event.clientY - this.rightClick.y) > 4) {
+      this.rightClick = null;
     }
     const before = this.pinch();
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -776,6 +861,10 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
     }
     if (this.gesture === 'paint') {
       this.withBrushStep(() => this.brush?.end());
+    } else if (this.gesture === 'fill' && event.type === 'pointerup') {
+      this.fillAt(event);
+    } else if (this.rightClick && event.type === 'pointerup') {
+      this.openQuickMenu(event.clientX, event.clientY);
     } else if (this.gesture === 'click' && event.type === 'pointerup') {
       const [x, y] = this.toLogical(event.clientX, event.clientY);
       // Whatever was changed before is a step of its own, and so is every single click.
@@ -788,6 +877,7 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
     if (this.pointers.size === 0) {
       // A finished drag or click is filed at once, so quick ones after each other stay separate steps.
       this.gesture = null;
+      this.rightClick = null;
       clearTimeout(this.fileTimer);
       this.history.file(this.snapshot());
     }
@@ -847,10 +937,69 @@ export class TokenGeneratorComponent implements AfterViewInit, OnDestroy {
     if (!source || !brush) {
       return;
     }
-    const [x, y] = this.toLogical(event.clientX, event.clientY);
-    const toLayer = brush.width / source.width / this.layout.scale;
-    brush.lineTo((x - this.layout.x) * toLayer, (y - this.layout.y) * toLayer, (this.brushSize / 2) * toLayer);
+    const [x, y, scale] = this.toLayer(event, source, brush);
+    brush.lineTo(x, y, (this.brushSize / 2) * scale);
     this.scheduleDraw();
+  }
+
+  /** Fills the enclosed area under the pointer in the mask mode, or says why nothing could be filled. */
+  private fillAt(event: PointerEvent): void {
+    const { source, brush } = this;
+    const mode = this.maskMode;
+    if (!source || !brush) {
+      return;
+    }
+    if (mode === 'auto') {
+      this.notify('Füllen geht mit »Ragt heraus« oder »Hinter dem Ring«.');
+      return;
+    }
+    const [x, y] = this.toLayer(event, source, brush);
+    // Like a stroke, bringing to the front keeps to the figure: an outline then only has to close across the background.
+    const clip = mode === 'front' && this.smartBrush ? source.maskCanvas : null;
+    if (this.withBrushStep(() => brush.fill(mode, x, y, clip)) === 'open') {
+      // An outline with a gap, or one that runs over the edge of the picture.
+      this.notify('Die Fläche ist nicht rundum umrandet. Schließe die Umrandung und klicke noch einmal hinein.');
+    }
+    this.scheduleDraw();
+  }
+
+  /**
+   * Opens the brush menu with its corner at the mouse, towards the side of the window with room (it is about
+   * 22 × 10 rem). It is placed in the editor column and not fixed to the window: the page frame has a CSS
+   * filter, which makes `position: fixed` relative to that frame.
+   */
+  private openQuickMenu(x: number, y: number): void {
+    const frame = this.attachedCanvas?.closest('.editor__main')?.getBoundingClientRect();
+    if (!frame) {
+      return;
+    }
+    const { clientWidth, clientHeight } = document.documentElement;
+    const left = x > clientWidth - 360;
+    const up = y > clientHeight - 170;
+    this.quickMenu = {
+      left: left ? null : x - frame.left + 4,
+      right: left ? frame.right - x + 4 : null,
+      top: up ? null : y - frame.top + 4,
+      bottom: up ? frame.bottom - y + 4 : null,
+      at: this.toLogical(x, y),
+    };
+  }
+
+  /** Shows a short notice over the canvas for a few seconds. */
+  private notify(text: string): void {
+    this.canvasNotice = text;
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => {
+      this.canvasNotice = null;
+      this.refresh();
+    }, 4000);
+  }
+
+  /** The pointer position in pixels of the brush layers, and the factor from logical units to those pixels. */
+  private toLayer(event: PointerEvent, source: TokenSource, brush: TokenBrush): [number, number, number] {
+    const [x, y] = this.toLogical(event.clientX, event.clientY);
+    const scale = brush.width / source.width / this.layout.scale;
+    return [(x - this.layout.x) * scale, (y - this.layout.y) * scale, scale];
   }
 
   /** Screen position → logical token units. The canvas rectangle already includes the view zoom. */

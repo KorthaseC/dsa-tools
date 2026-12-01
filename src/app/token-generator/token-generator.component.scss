@@ -89,15 +89,31 @@
   }
 }
 
+// The options bar, the panels beside the canvas and what floats over it share one look.
+.options,
+.panel,
+.floating {
+  border: 1px solid rgba(200, 149, 42, 0.3);
+  border-radius: 10px;
+  background: rgba(200, 149, 42, 0.06);
+  color: #5a3a10;
+}
+
+// The brush menu and notices lie over the canvas, so they need a solid ground.
+.floating {
+  background: #f1e4c6;
+}
+
+// Opened near the right edge of the column, the menu would otherwise shrink and wrap its buttons.
+.quick-menu {
+  width: max-content;
+}
+
 // Says what the active tool does and holds its settings. The settings of all tools share one grid cell
 // (only the active ones visible), so the bar is as high as the tallest of them at any width (template).
 .options {
   display: grid;
   padding: 0.6rem 0.75rem;
-  border: 1px solid rgba(200, 149, 42, 0.3);
-  border-radius: 10px;
-  background: rgba(200, 149, 42, 0.06);
-  color: #5a3a10;
   font-size: 0.85rem;
 
   > * {
@@ -234,10 +250,6 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.75rem;
-  border: 1px solid rgba(200, 149, 42, 0.3);
-  border-radius: 10px;
-  background: rgba(200, 149, 42, 0.06);
-  color: #5a3a10;
   font-size: 0.875rem;
 
   &__line,

@@ -35,7 +35,7 @@
   @if (imageLoaded) {
     <div class="editor flex flex-wrap gap-4 justify-content-center align-items-start">
       <!-- On a phone the options bar goes below the canvas, so the canvas does not jump when the tool changes -->
-      <div class="editor__main flex flex-column gap-2">
+      <div class="editor__main relative flex flex-column gap-2">
         <!-- Options bar: says what the active tool does and holds its settings. The settings of all tools lie in the
              same grid cell and only the active ones are visible, so the bar is always as high as the tallest of them
              and the canvas below never jumps when the tool changes (on a phone the bar sits below the canvas). -->
@@ -44,7 +44,7 @@
             <div class="flex flex-column gap-2" [style.visibility]="tool === entry.id ? null : 'hidden'">
               <div class="flex align-items-start gap-3">
                 <p class="flex-1 m-0">
-                  <strong>{{ entry.label }}:</strong> {{ entry.id === 'mask' ? maskHint + ' ' + entry.help : entry.help }}
+                  <strong>{{ entry.label }}:</strong> {{ helpOf(entry) }}
                 </p>
                 @if (entry.id !== 'view') {
                   <button pButton type="button" size="small" title="Zurück zu »Ansehen« (Esc)" (click)="setTool('view')">
@@ -52,7 +52,7 @@
                   </button>
                 }
               </div>
-              <div class="flex flex-wrap align-items-center gap-3">
+              <div class="flex flex-wrap align-items-center column-gap-3 row-gap-2">
                 @switch (entry.id) {
                   @case ('view') {
                     <span>Zum Bearbeiten wähle ein Werkzeug.<span class="mouse-only"> Mit <strong>Esc</strong> kommst du jederzeit hierher zurück.</span></span>
@@ -83,6 +83,23 @@
                         [(ngModel)]="maskMode"
                         size="small"
                       />
+                      <span
+                        class="option"
+                        title="Hart: klare Kante · Weich: weicher Übergang, z. B. für Haare und Fell · Füllen: Klick in eine rundum angemalte Fläche füllt sie"
+                      >
+                        Pinsel
+                        <p-selectbutton
+                          [options]="tipChoices"
+                          optionLabel="label"
+                          optionValue="value"
+                          optionDisabled="disabled"
+                          [allowEmpty]="false"
+                          [(ngModel)]="brushTip"
+                          size="small"
+                        >
+                          <ng-template #item let-option><ng-container *ngTemplateOutlet="tipItem; context: { $implicit: option }" /></ng-template>
+                        </p-selectbutton>
+                      </span>
                     } @else if (entry.id === 'particles') {
                       <p-selectbutton
                         [options]="strokeOptions"
@@ -99,7 +116,7 @@
                       Größe
                       <input
                         type="range"
-                        class="w-4rem"
+                        class="w-3rem"
                         min="0"
                         max="100"
                         step="0.5"
@@ -167,13 +184,80 @@
             }
           </div>
 
-          <div class="viewport flex-1" [style.cursor]="cursors[tool]">
+          <div class="viewport relative flex-1" [style.cursor]="cursors[tool]">
             <div #stage class="viewport__stage relative w-full h-full">
               <canvas #editorCanvas [width]="canvasSize" [height]="canvasSize" class="viewport__canvas" aria-label="Token Editor"></canvas>
               <div #brushCursor class="viewport__cursor"></div>
             </div>
+            @if (canvasNotice) {
+              <div class="floating absolute top-0 left-0 right-0 m-2 p-2 shadow-3 text-sm pointer-events-none" role="status">
+                <i class="pi pi-exclamation-triangle mr-1"></i> {{ canvasNotice }}
+              </div>
+            }
           </div>
         </div>
+
+        @if (quickMenu; as menu) {
+          <!-- The brush menu of a right click: size, edge and mode right where the mouse is, as in a paint program. -->
+          <div
+            class="quick-menu floating absolute z-5 flex flex-column gap-2 p-2 shadow-3 text-sm"
+            role="dialog"
+            aria-label="Pinsel"
+            [style.left.px]="menu.left"
+            [style.right.px]="menu.right"
+            [style.top.px]="menu.top"
+            [style.bottom.px]="menu.bottom"
+            (contextmenu)="$event.preventDefault()"
+          >
+            <label class="option">
+              Größe
+              <input
+                type="range"
+                class="w-10rem"
+                min="0"
+                max="100"
+                step="0.5"
+                [value]="brushSlider"
+                (input)="setBrushSize($any($event.target).valueAsNumber, true)"
+              />
+              <input
+                type="number"
+                class="option__number"
+                aria-label="Pinselgröße"
+                [min]="brushSizes.min"
+                [max]="brushSizes.max"
+                [value]="brushSize"
+                (change)="setBrushSize($any($event.target).valueAsNumber)"
+              />
+            </label>
+            @if (tool === 'mask') {
+              <span class="option">
+                Pinsel
+                <p-selectbutton
+                  [options]="tipChoices"
+                  optionLabel="label"
+                  optionValue="value"
+                  optionDisabled="disabled"
+                  [allowEmpty]="false"
+                  [(ngModel)]="brushTip"
+                  size="small"
+                >
+                  <ng-template #item let-option><ng-container *ngTemplateOutlet="tipItem; context: { $implicit: option }" /></ng-template>
+                </p-selectbutton>
+              </span>
+              <p-selectbutton
+                [options]="maskOptions"
+                optionLabel="label"
+                optionValue="value"
+                [allowEmpty]="false"
+                [(ngModel)]="maskMode"
+                size="small"
+              />
+            } @else if (tool === 'particles') {
+              <p-selectbutton [options]="strokeOptions" optionLabel="label" optionValue="value" [allowEmpty]="false" [(ngModel)]="brushErase" size="small" />
+            }
+          </div>
+        }
 
         <!-- Status bar: history and view -->
         <div class="flex flex-wrap align-items-center gap-2 flex-order-2 md:flex-order-0">
@@ -194,15 +278,14 @@
 
         <!-- The mouse hint changes its length with the tool; beside the summary it cannot push the status bar into a second row. -->
         <div class="relative mouse-only flex-order-3 md:flex-order-0">
-          <span class="shortcuts absolute top-0 right-0" title="Die Ansicht lässt sich in jedem Werkzeug zoomen und verschieben">
-            {{ tool === 'move' ? 'Strg + Mausrad' : 'Mausrad' }} zoomt · rechte Maustaste zieht
-          </span>
+          <span class="shortcuts absolute top-0 right-0" title="Die Ansicht lässt sich in jedem Werkzeug zoomen und verschieben">{{ mouseHint }}</span>
           <details class="shortcuts">
             <summary>Tastenkürzel und Maus</summary>
             <ul>
               <li><kbd>H</kbd> <kbd>V</kbd> <kbd>B</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>P</kbd> Werkzeug wählen, <kbd>Esc</kbd> zurück zu »Ansehen«</li>
               <li>Mausrad zoomt die Ansicht (bei »Bild platzieren« mit <kbd>Strg</kbd>, dort ändert das Mausrad allein die Bildgröße)</li>
               <li>Rechte oder mittlere Maustaste, oder <kbd>Leertaste</kbd> + Ziehen: Ansicht verschieben, in jedem Werkzeug</li>
+              <li>Rechtsklick ohne Ziehen bei Maske, Blut und Partikel-Bereich: Pinsel-Menü an der Maus (Größe, Kante, Modus)</li>
               <li><kbd>X</kbd> wechselt bei der Maske zwischen »Ragt heraus« und »Hinter dem Ring«</li>
               <li><kbd>+</kbd> <kbd>−</kbd> oder <kbd>[</kbd> <kbd>]</kbd> Pinsel größer und kleiner, <kbd>Alt</kbd> + Malen nimmt Gemaltes zurück</li>
               <li><kbd>Strg</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd> Rückgängig und Wiederholen</li>
@@ -473,3 +556,29 @@
     </div>
   }
 </div>
+
+<!-- An option of the mask brush: its icon shows what the tip does (a crisp dot, a dot that fades out, a paint bucket). -->
+<ng-template #tipItem let-option>
+  @switch (option.value) {
+    @case ('hard') {
+      <svg viewBox="0 0 16 16" width="1.1em" height="1.1em" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" /></svg>
+    }
+    @case ('soft') {
+      <svg viewBox="0 0 16 16" width="1.1em" height="1.1em" aria-hidden="true" fill="currentColor">
+        <circle cx="8" cy="8" r="7.25" opacity="0.25" />
+        <circle cx="8" cy="8" r="5.75" opacity="0.35" />
+        <circle cx="8" cy="8" r="4.25" opacity="0.5" />
+        <circle cx="8" cy="8" r="2.75" opacity="0.75" />
+      </svg>
+    }
+    @default {
+      <svg viewBox="0 0 16 16" width="1.1em" height="1.1em" aria-hidden="true" fill="currentColor">
+        <path d="M7 2.5 12.5 8 7 13.5 1.5 8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+        <path d="M1.5 8h11L7 13.5Z" />
+        <path d="M7 2.5 4.6 0.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        <path d="M14 9.4s-1.7 2.1-1.7 3.1a1.7 1.7 0 0 0 3.4 0c0-1-1.7-3.1-1.7-3.1Z" />
+      </svg>
+    }
+  }
+  {{ option.label }}
+</ng-template>

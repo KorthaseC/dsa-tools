@@ -83,6 +83,85 @@ describe('TokenBrush', () => {
     expect(brush.strokes).toBe(1);
   });
 
+  it('fades a soft dab out towards its edge, where a hard one is still solid', () => {
+    const hard = new TokenBrush(64, 64);
+    hard.begin('front');
+    hard.lineTo(32, 32, 20);
+    hard.end();
+    const soft = new TokenBrush(64, 64);
+    soft.begin('front', false, null, 'soft');
+    soft.lineTo(32, 32, 20);
+    soft.end();
+    expect(alphaAt(hard.front, 32, 32)).toBe(255);
+    expect(alphaAt(soft.front, 32, 32)).toBeGreaterThan(240);
+    expect(alphaAt(hard.front, 47, 32)).toBe(255);
+    expect(alphaAt(soft.front, 47, 32)).toBeLessThan(80);
+  });
+
+  describe('fill', () => {
+    /** Paints an arc around the middle of a 64 × 64 brush: the whole circle by default, which encloses the middle. */
+    const outline = (brush: TokenBrush, from = 0, to = 2 * Math.PI): void => {
+      brush.begin('front');
+      for (let step = 0; step <= 48; step++) {
+        const angle = from + ((to - from) * step) / 48;
+        brush.lineTo(32 + 20 * Math.cos(angle), 32 + 20 * Math.sin(angle), 3);
+      }
+      brush.end();
+    };
+
+    it('fills what a closed outline encloses, and nothing outside it, as one step', () => {
+      const brush = new TokenBrush(64, 64);
+      outline(brush);
+      expect(brush.fill('front', 32, 32)).toBe('filled');
+      expect(alphaAt(brush.front, 32, 32)).toBe(255);
+      expect(alphaAt(brush.front, 20, 32)).toBe(255);
+      expect(alphaAt(brush.front, 3, 3)).toBe(0);
+      expect(brush.strokes).toBe(2);
+
+      brush.undo();
+      expect(alphaAt(brush.front, 32, 32)).toBe(0);
+      expect(alphaAt(brush.front, 52, 32)).toBe(255);
+    });
+
+    it('changes nothing when the outline has a gap, and says so', () => {
+      const brush = new TokenBrush(64, 64);
+      outline(brush, 0.5, 2 * Math.PI - 0.5);
+      expect(brush.fill('front', 32, 32)).toBe('open');
+      expect(alphaAt(brush.front, 32, 32)).toBe(0);
+      expect(brush.strokes).toBe(1);
+    });
+
+    it('does nothing on the outline itself or off the picture', () => {
+      const brush = new TokenBrush(64, 64);
+      outline(brush);
+      expect(brush.fill('front', 52, 32)).toBe('nothing');
+      expect(brush.fill('front', -5, 32)).toBe('nothing');
+      expect(brush.strokes).toBe(1);
+    });
+
+    it('takes the filled area off the other layer, like a stroke', () => {
+      const brush = new TokenBrush(64, 64);
+      brush.begin('back');
+      brush.lineTo(32, 32, 5);
+      brush.end();
+      outline(brush);
+      brush.fill('front', 32, 32);
+      expect(alphaAt(brush.back, 32, 32)).toBe(0);
+    });
+
+    it('lets the edge of the clip close an outline that only goes round on the figure', () => {
+      // The left half is the "figure": the arc around it only has to meet the background.
+      const brush = new TokenBrush(64, 64);
+      const figure = createCanvas(64);
+      figure.getContext('2d')!.fillRect(0, 0, 33, 64);
+      outline(brush, Math.PI / 2, 1.5 * Math.PI);
+      expect(brush.fill('front', 25, 32)).toBe('open');
+      expect(brush.fill('front', 25, 32, figure)).toBe('filled');
+      expect(alphaAt(brush.front, 25, 32)).toBe(255);
+      expect(alphaAt(brush.front, 45, 32)).toBe(0);
+    });
+  });
+
   it('keeps the stroke before a cancelled one that missed the layer', () => {
     // A pinch whose first finger landed beside the picture used to undo the stroke before it.
     const brush = new TokenBrush(64, 64);

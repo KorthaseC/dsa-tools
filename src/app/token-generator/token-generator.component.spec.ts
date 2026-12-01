@@ -56,6 +56,27 @@ describe('TokenGeneratorComponent', () => {
     expect(component.brushSize).toBe(45);
   });
 
+  it('closes the brush menu with Escape and stays in the tool', () => {
+    component.imageLoaded = true;
+    component.setTool('mask');
+    component.quickMenu = { left: 10, right: null, top: 10, bottom: null, at: [100, 100] };
+    component.onKeyDown(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    expect(component.quickMenu).toBeNull();
+    expect(component.tool).toBe('mask');
+  });
+
+  it('offers no fill with »Automatik« and explains filling while the paint bucket is chosen', () => {
+    const fill = (): boolean | undefined => component.tipChoices.find((option) => option.value === 'fill')?.disabled;
+    expect(fill()).toBeFalsy();
+    component.maskMode = 'auto';
+    expect(fill()).toBeTrue();
+
+    const mask = component.tools.find((entry) => entry.id === 'mask')!;
+    expect(component.helpOf(mask)).not.toContain('Füllen');
+    component.brushTip = 'fill';
+    expect(component.helpOf(mask)).toContain('Füllen');
+  });
+
   it('leaves the keys to a focused select, which searches as you type', () => {
     component.imageLoaded = true;
     const select = document.createElement('span');
